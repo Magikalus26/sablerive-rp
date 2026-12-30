@@ -326,7 +326,7 @@ class Vue {
     const D = v.D, l = Math.max(...D.cir) + D.cr; this.v = v; this.g = v.game; this.L = l;
     this.R = { d: l * 1.7 + 2, h: D.h + 1, y: D.h * 0.55, vise: 3.4, ...D.tps }; this.on = false; this.k = 0; this.orb = [0, 0]; this.idle = 0; this.reset();
   }
-  reset() { const v = this.v; this.cy = v.yaw; this.hy = v.y; this.x = v.x; this.z = v.z; this.rec = 0; this.lib = 1; this.sol = 0; this.orb[0] = this.orb[1] = 0; }
+  reset() { const v = this.v; this.cy = v.yaw; this.hy = v.y; this.x = v.x; this.z = v.z; this.rec = 0; this.lib = 1; this.sol = 0; this.ar = this.ta = this.tour = 0; this.orb[0] = this.orb[1] = 0; }
   get dehors() { return this.k > 0; }
   bascule(o = !this.on) { const c = this.g.player.calm; if (o && !this.k) { this.reset(); this.k = c ? 1 : 0.001; } this.on = o; if (!o && c) this.k = 0; this.g.bl = null; this.v.glass(this.k ? 0.26 : 0.035); this.v.cd = 0; }
   coupe() { this.on = false; this.k = 0; }
@@ -354,9 +354,10 @@ class Vue {
     this.k = clamp$3(this.k + (this.on ? dt : -dt) / 0.34, 0, 1); if (!this.k) { v.glass(0.035); v.cd = 0; return false; }
     if (Math.hypot(v.x - this.x, v.z - this.z) > 5) this.reset(); this.x = v.x; this.z = v.z;
     if (c && !v.tr) { O[0] = ang$2(O[0] - c.dx * 1.15); O[1] = clamp$3(O[1] + c.dy * 0.9, -0.24, 0.72); this.idle = c.dx || c.dy || g.ctl.lk ? 0 : this.idle + dt; if (this.idle > 1 && v0 > 1.5) { const k = Math.exp(-dt * Math.min(2.4, 0.6 + v0 * 0.25)); O[0] *= k; O[1] *= k; } }
+    if (v.u > 0.3) this.ar = this.ta = 0; else if (v.u < -0.4 ? !this.ar : this.ar && v.u > -0.15) { if ((this.ta += dt) > (this.ar ? 1 : 0.2)) { this.ar ^= 1; this.ta = 0; } } else this.ta = 0; this.tour += (this.ar * Math.PI - this.tour) * (g.player.calm ? 1 : lisse(4.5, dt));
     this.cy += ang$2(v.yaw - this.cy) * lisse(3.2 + v0 * 0.12, dt); this.hy += (v.y - this.hy) * lisse(7, dt);
     this.rec += ((g.player.calm ? 0 : v0 * 0.035 + clamp$3(v.ax * 0.16, -0.45, 0.8)) - this.rec) * lisse(2.6, dt);
-    const d = (R.d + this.rec) * (port ? PORT : 1), dh = R.h - R.y, el0 = Math.atan2(dh, R.d), rr = d / Math.cos(el0), el = clamp$3(el0 + O[1], 0.04, 1.15), pit = -Math.atan2(R.h - (R.vy ?? 1.1), R.d + R.vise) - (el - el0) * 0.94, h = this.cy + O[0], fx = Math.cos(h), fz = -Math.sin(h);
+    const d = (R.d + this.rec) * (port ? PORT : 1), dh = R.h - R.y, el0 = Math.atan2(dh, R.d), rr = d / Math.cos(el0), el = clamp$3(el0 + O[1], 0.04, 1.15), pit = -Math.atan2(R.h - (R.vy ?? 1.1), R.d + R.vise) - (el - el0) * 0.94, h = this.cy + this.tour + O[0], fx = Math.cos(h), fz = -Math.sin(h);
     const top = this.hy + v.D.h, c0 = [v.x, top + 0.1, v.z], up = this.libre(c0, [v.x, top + 0.6, v.z]), p = [v.x, top + 0.1 + 0.5 * up, v.z], q = [v.x - fx * rr * Math.cos(el), Math.max(this.hy + R.y + rr * Math.sin(el), this.hy + 0.6), v.z - fz * rr * Math.cos(el)];
     let s = 0; for (const t of [0.35, 0.55, 0.75, 0.9, 1]) s = Math.max(s, g.height(p[0] + (q[0] - p[0]) * t, p[2] + (q[2] - p[2]) * t, v.y) + 0.45 - (p[1] + (q[1] - p[1]) * t)); this.sol = s > this.sol ? s : this.sol + (s - this.sol) * lisse(2.5, dt); q[1] += Math.max(0, this.sol);
     const f = Math.max(0.02, this.libre(p, q) - 0.012); this.lib = f < this.lib ? f : this.lib + (f - this.lib) * lisse(3.2, dt); const t = this.lib * e3(this.k), P = cam.position.set(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t);
