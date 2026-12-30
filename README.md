@@ -1,0 +1,28 @@
+# Sablerive RP
+
+Jeu de rôle bac à sable en 3D à la première personne, dans un village désertique. Il se joue dans le navigateur, sur iPhone, Android ou ordinateur.
+
+## Jouer
+
+https://magikalus26.github.io/sablerive-rp/
+
+## Fichiers
+
+| Fichier | Contenu |
+| --- | --- |
+| `index.html` | Page, interface tactile et chargement des modules |
+| `world.js` | `worldConfig`, plan, routes, N10, quartiers, parc, feux, minicarte, matériaux et objets communs |
+| `player.js` | Personnage, animations, tenue, tatouages, contrôles FPS |
+| `vehicles.js` | Pickup, voiture sans permis, camion, fourgons, SUV, chariots motorisés, engins d’entrepôt, chargement, vue FPS et TPS |
+| `buildings.js` | Station, mairie, supérette, maisons, agence, concessionnaires, garage, dépôt, bar, salon de tatouage |
+| `hypermarket.js` | Hypermarché, rayons, caisses, chariots, distributeurs, arrière-boutique |
+| `warehouse.js` | Grand entrepôt, quais, machines, métier logistique |
+| `clothing.js` | Boutique de vêtements, bijoux, pliage, sacs, caisses |
+| `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
+| `lib/` | Three.js r180 (licence MIT) |
+
+Aucune compilation : modifiez un fichier, envoyez-le, la page se met à jour.
+
+## Réglages mobiles
+
+Dans `world.js`, `worldConfig.quality` : définition maximale (`dpr`), ombres, distance d’affichage des intérieurs.
