@@ -13,6 +13,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `index.html` | Page, interface tactile et chargement des modules |
 | `world.js` | `worldConfig`, plan, routes, N10, quartiers, parc, feux, minicarte, matériaux et objets communs |
 | `landscape.js` | Ciel, montagnes, arbres, herbes, rochers, gravier, ombres lointaines, versions légères au loin, affichage selon le champ de vision |
+| `pbrMaterials.js` | Textures PBR procédurales en cache (512 max) : couleur, relief, rugosité ; shader du sol sans répétition |
 | `player.js` | Personnage, animations, tenue, tatouages, contrôles FPS |
 | `vehicles.js` | Pickup, voiture sans permis, camion, fourgons, SUV, chariots motorisés, engins d’entrepôt, chargement, vue FPS et TPS |
 | `buildings.js` | Station, mairie, supérette, maisons, agence, concessionnaires, garage, dépôt, bar, salon de tatouage |

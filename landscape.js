@@ -63,7 +63,7 @@ function montagnes(cfg, sun) {
       fragmentShader: `uniform vec3 sun, haze, roc; uniform sampler2D mac; uniform float b, H; varying vec3 vN; varying vec2 vU; varying float vH;
         void main(){
           vec3 N = normalize( vN ); if ( N.y < 0.0 ) N = -N;
-          vec3 q = texture2D( mac, vec2( vU.x * 38.0, vH * 0.026 ) ).rgb; float g = q.r, d = q.b, s = texture2D( mac, vec2( vU.x * 9.0 + g * 0.05, vH * 0.017 + g * 0.09 ) ).g;
+          vec3 q = texture2D( mac, vec2( vU.x * 38.0, vH * 0.026 ) ).rgb; float g = q.r, d = q.b, s = texture2D( mac, vec2( vU.x * 27.0 + g * 0.05, vH * 0.029 + g * 0.09 ) ).g;
           N = normalize( N + vec3( g - 0.5, 0.0, d - 0.5 ) * 0.5 );
           float l = max( dot( N, sun ), 0.0 );
           vec3 a = roc * mix( 0.80, 1.14, smoothstep( 0.3, 0.7, s ) ) * mix( 0.86, 1.1, d ); a = mix( a, vec3( 0.66, 0.50, 0.34 ), smoothstep( 0.35, 0.0, vH / H ) * 0.6 );

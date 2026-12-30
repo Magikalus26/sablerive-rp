@@ -80,7 +80,7 @@ const lights = dt => {
 
 const bar = v => $('bar').style.transform = `scaleX(${v})`, wait = () => new Promise(r => setTimeout(r, 0));
 async function boot() {
-  await initMaterials(v => bar(v * 0.62));
+  await initMaterials(v => bar(v * 0.62), R.capabilities.getMaxAnisotropy());
   const sky = game.sky = ciel(worldConfig, sd), pm = new THREE.PMREMGenerator(R), es = new THREE.Scene(); sky.material.uniforms.disk.value = 0; es.add(sky); const env = pm.fromScene(es, 0.02, 1, 500).texture; sky.material.uniforms.disk.value = 1; setEnv(env); scene.add(sky, game.monts = montagnes(worldConfig, sd)); installer(); game.garde = new Garde(game);
   game.activities = new Activities(game); game.hand = new Hand(game); game.world0 = buildEnvironment(game); game.zones.push(game.world0); bar(0.7); await wait();
   const tout = [...worldConfig.lots, ...worldConfig.espaces || []]; for (const [i, l] of tout.entries()) { const t = lotTransform(l), c = buildLot(game, l, t); if (c.pumps.length) fuelSystem(game, c); scene.add(c.root); game.ctxs.push(c); game.zones.push(c.zone); for (const m of c.lamps) lamps.push(Object.assign(m, { p: new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(c.root.matrixWorld) })); bar(0.7 + 0.22 * (i + 1) / tout.length); await wait(); }

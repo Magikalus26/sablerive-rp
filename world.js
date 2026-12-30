@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { U as U$3, champDuSol, creerTextures, patiner, pbr } from './pbrMaterials.js';
 
 const O$1 = [415, 1120], K$1 = 0.4;
 const m = ([x, y, ...r]) => [(x - O$1[0]) * K$1, (y - O$1[1]) * K$1, ...r];
@@ -198,153 +199,8 @@ function worldBounds(c = worldConfig) {
   return b;
 }
 
-const N$1 = 512;
-const K = N$1 - 1, TAU = Math.PI * 2;
+const TAU = Math.PI * 2;
 const rnd = s => { let a = s >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-const clamp$6 = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
-const ss$1 = (a, b, v) => { v = clamp$6((v - a) / (b - a)); return v * v * (3 - 2 * v); };
-const mix = (a, b, t) => a + (b - a) * t;
-
-function field(px, py, oct, seed) {
-  const out = new Float32Array(N$1 * N$1), xi = new Int32Array(N$1), xf = new Float32Array(N$1);
-  let amp = 1, r = rnd(seed);
-  for (let o = 0; o < oct; o++) {
-    const P = px << o, Q = py << o;
-    if (P > N$1 || Q > N$1) break;
-    const lat = new Float32Array(P * Q).map(r);
-    for (let x = 0; x < N$1; x++) { const g = x * P / N$1; xi[x] = g | 0; const f = g - xi[x]; xf[x] = f * f * (3 - 2 * f); }
-    for (let y = 0; y < N$1; y++) {
-      const g = y * Q / N$1, y0 = g | 0, f = g - y0, fy = f * f * (3 - 2 * f), a = y0 * P, b = ((y0 + 1) % Q) * P;
-      for (let x = 0; x < N$1; x++) {
-        const x0 = xi[x], x1 = (x0 + 1) % P, t = xf[x];
-        const u = lat[a + x0] + (lat[a + x1] - lat[a + x0]) * t, v = lat[b + x0] + (lat[b + x1] - lat[b + x0]) * t;
-        out[y * N$1 + x] += amp * (u + (v - u) * fy);
-      }
-    }
-    amp *= 0.5;
-  }
-  let lo = 1e9, hi = -1e9;
-  for (const v of out) { if (v < lo) lo = v; if (v > hi) hi = v; }
-  for (let i = 0; i < out.length; i++) out[i] = (out[i] - lo) / (hi - lo);
-  return out;
-}
-
-function cells(p, seed, warp, w) {
-  const e = new Float32Array(N$1 * N$1), id = new Float32Array(N$1 * N$1), r = rnd(seed);
-  const X = new Float32Array(p * p).map(r), Y = new Float32Array(p * p).map(r), I = new Float32Array(p * p).map(r);
-  for (let y = 0; y < N$1; y++) for (let x = 0; x < N$1; x++) {
-    const k = y * N$1 + x, gx = x * p / N$1 + (warp ? (warp[k] - 0.5) * w : 0), gy = y * p / N$1 + (warp ? (warp[(k + 7777) % (N$1 * N$1)] - 0.5) * w : 0);
-    const ix = Math.floor(gx), iy = Math.floor(gy);
-    let a = 9, b = 9, q = 0;
-    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) {
-      const c = ((iy + j + p) % p) * p + (ix + i + p) % p, dx = ix + i + X[c] - gx, dy = iy + j + Y[c] - gy, d = dx * dx + dy * dy;
-      if (d < a) { b = a; a = d; q = c; } else if (d < b) b = d;
-    }
-    e[k] = Math.sqrt(b) - Math.sqrt(a); id[k] = I[q];
-  }
-  return { e, id };
-}
-
-const tex = (d, srgb) => {
-  const t = new THREE.DataTexture(d, N$1, N$1, THREE.RGBAFormat);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
-  return t;
-};
-
-function make$1(fn, bump) {
-  const A = new Uint8Array(N$1 * N$1 * 4), B = new Uint8Array(N$1 * N$1 * 4), C = new Uint8Array(N$1 * N$1 * 4), H = new Float32Array(N$1 * N$1), o = [0, 0, 0, 0, 1, 0];
-  for (let y = 0, i = 0; y < N$1; y++) for (let x = 0; x < N$1; x++, i++) {
-    fn(o, i, x, y); const j = i * 4;
-    A[j] = clamp$6(o[0]) * 255; A[j + 1] = clamp$6(o[1]) * 255; A[j + 2] = clamp$6(o[2]) * 255; A[j + 3] = 255;
-    H[i] = o[3]; C[j] = 255; C[j + 1] = clamp$6(o[4]) * 255; C[j + 2] = clamp$6(o[5]) * 255; C[j + 3] = 255;
-  }
-  for (let y = 0, i = 0; y < N$1; y++) for (let x = 0; x < N$1; x++, i++) {
-    const dx = (H[y * N$1 + (x - 1 & K)] - H[y * N$1 + (x + 1 & K)]) * bump, dy = (H[(y - 1 & K) * N$1 + x] - H[(y + 1 & K) * N$1 + x]) * bump, l = 127.5 / Math.hypot(dx, dy, 1), j = i * 4;
-    B[j] = 127.5 + dx * l; B[j + 1] = 127.5 + dy * l; B[j + 2] = 127.5 + l; B[j + 3] = 255;
-  }
-  return { map: tex(A, true), normalMap: tex(B), orm: tex(C) };
-}
-
-async function buildTextures(progress) {
-  const S = {}, at = (f, x, y) => f[(y & K) * N$1 + (x & K)];
-  const A = field(3, 3, 7, 1), B = field(8, 8, 6, 2), C = field(48, 48, 3, 3), D = field(128, 128, 2, 4), V = field(56, 3, 4, 5), G = field(3, 160, 2, 6), W = new Float32Array(N$1 * N$1).map(rnd(9));
-  const crack = cells(4, 21, B, 0.55), grit = cells(72, 22), peb = cells(22, 23, C, 0.3);
-  const rgb = (o, r, g, b, k = 1) => { o[0] = r * k; o[1] = g * k; o[2] = b * k; };
-  const jobs = {
-    sand: [(o, i, x, y) => {
-      const m = ss$1(0.3, 0.65, A[i]), r = Math.sin((y + B[i] * 34 + A[i] * 90) * TAU * 15 / N$1) * 0.5 + 0.5, p = ss$1(0.93, 1, peb.id[i]) * ss$1(0.12, 0.5, peb.e[i]);
-      const k = 0.9 + B[i] * 0.12 + (W[i] - 0.5) * 0.1 + (r - 0.5) * 0.07 * m;
-      rgb(o, mix(0.83, 0.55, p), mix(0.665, 0.45, p), mix(0.475, 0.36, p), k);
-      o[3] = r * 0.55 * m + C[i] * 0.16 + W[i] * 0.09 + p * 0.7; o[4] = 0.96 - p * 0.15; o[5] = 0;
-    }, 2.1],
-    asphalt: [(o, i, x, y) => {
-      const c = (1 - ss$1(0.0, 0.022, crack.e[i])) * ss$1(0.3, 0.6, at(A, x + 200, y + 130)), d = ss$1(0.5, 0.85, A[i]), g = grit.id[i], k = 0.27 + g * 0.13 + (W[i] - 0.5) * 0.05 + B[i] * 0.05;
-      rgb(o, mix(k, 0.70, d * 0.5) - c * 0.11, mix(k * 0.98, 0.58, d * 0.5) - c * 0.11, mix(k * 0.94, 0.43, d * 0.5) - c * 0.1);
-      o[3] = ss$1(0, 0.5, grit.e[i]) * 0.3 * (1 - d * 0.5) - c * 1.6 + B[i] * 0.3; o[4] = 0.8 + d * 0.15 + g * 0.05; o[5] = 0;
-    }, 1.9],
-    concrete: [(o, i) => {
-      const c = 1 - ss$1(0, 0.012, crack.e[i]), s = ss$1(0.55, 0.9, at(A, i % N$1 + 90, (i / N$1 | 0) + 40)), p = ss$1(0.8, 0.95, C[i]);
-      rgb(o, 0.76, 0.715, 0.65, 0.84 + B[i] * 0.16 - s * 0.13 - c * 0.3 - p * 0.12 + (W[i] - 0.5) * 0.05);
-      o[3] = B[i] * 0.4 + D[i] * 0.12 - c * 0.8 - p * 0.5; o[4] = 0.86 + s * 0.1; o[5] = 0;
-    }, 1.7],
-    pave: [(o, i, x, y) => {
-      const jx = Math.min(x & 255, 255 - (x & 255)), jy = Math.min(y & 255, 255 - (y & 255)), j = 1 - ss$1(1, 6, Math.min(jx, jy)), q = ((x >> 8) + (y >> 8) * 2) * 0.05, c = (1 - ss$1(0, 0.014, crack.e[i])) * ss$1(0.45, 0.6, A[i]);
-      rgb(o, 0.74, 0.69, 0.61, 0.8 + q * 0.5 + B[i] * 0.16 - j * 0.32 - c * 0.3 + (W[i] - 0.5) * 0.06);
-      o[3] = B[i] * 0.3 + D[i] * 0.15 - j * 1.5 - c * 0.9; o[4] = 0.88; o[5] = 0;
-    }, 1.9],
-    stucco: [(o, i) => {
-      const c = (1 - ss$1(0, 0.01, crack.e[i])) * ss$1(0.5, 0.62, A[i]), t = ss$1(0.35, 0.65, B[i]), p = ss$1(0.78, 0.95, C[i]);
-      rgb(o, 0.98, 0.96, 0.93, 0.87 + A[i] * 0.06 + t * 0.045 - c * 0.3 - p * 0.07 + (W[i] - 0.5) * 0.04);
-      o[3] = t * 0.75 + C[i] * 0.5 + D[i] * 0.22 - c * 0.7; o[4] = 0.92; o[5] = 0;
-    }, 1.5],
-    plaster: [(o, i) => { rgb(o, 0.97, 0.96, 0.94, 0.93 + A[i] * 0.06); o[3] = C[i] * 0.3 + B[i] * 0.3; o[4] = 0.88; o[5] = 0; }, 0.9],
-    wood: [(o, i, x, y) => {
-      const j = 1 - ss$1(1, 4, Math.min(x & 127, 127 - (x & 127))), q = (((x >> 7) * 37) % 5) / 5, v = at(V, x + (x >> 7) * 61, y + (x >> 7) * 173 + B[i] * 14);
-      rgb(o, 0.95, 0.86, 0.74, 0.62 + v * 0.34 + q * 0.1 - j * 0.45 - ss$1(0.75, 0.95, C[i]) * 0.07);
-      o[3] = v * 0.7 - j * 1.6; o[4] = 0.8 - v * 0.14; o[5] = 0;
-    }, 1.8],
-    metal: [(o, i) => {
-      const q = B[i] * 0.62 + C[i] * 0.3 + A[i] * 0.2, r = ss$1(0.82, 0.88, q), e = ss$1(0.74, 0.83, q);
-      rgb(o, mix(0.96, 0.60 + C[i] * 0.2, r), mix(0.96, 0.36 + C[i] * 0.14, r), mix(0.95, 0.22 + C[i] * 0.06, r), 0.9 + B[i] * 0.08 - e * 0.05);
-      o[3] = -r * 0.5 + r * C[i] * 0.7 + D[i] * 0.06; o[4] = mix(0.46 + B[i] * 0.16, 0.95, r); o[5] = 0.25 * (1 - r);
-    }, 1.5],
-    steel: [(o, i) => { rgb(o, 0.80, 0.79, 0.77, 0.82 + G[i] * 0.16); o[3] = G[i] * 0.3; o[4] = 0.3 + G[i] * 0.16 + A[i] * 0.12; o[5] = 1; }, 0.7],
-    corr: [(o, i, x, y) => {
-      const h = Math.cos(x * TAU * 6 / N$1) * 0.5 + 0.5, r = ss$1(0.5, 0.8, at(V, x, y) * 0.6 + A[i] * 0.55);
-      rgb(o, mix(0.86, 0.58, r), mix(0.84, 0.36, r), mix(0.80, 0.22, r), 0.72 + h * 0.2 + B[i] * 0.08);
-      o[3] = h * 9; o[4] = mix(0.42, 0.93, r); o[5] = 0.75 * (1 - r);
-    }, 1],
-    clay: [(o, i, x, y) => {
-      const c = x >> 7, u = (x & 127) / 128, row = (y + (c & 1) * 40) % 171, t = row / 171, h = Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2)), q = ((c * 7 + ((y + (c & 1) * 40) / 171 | 0) * 13) % 9) / 9;
-      rgb(o, 0.76 + q * 0.12, 0.44 + q * 0.09, 0.30 + q * 0.05, 0.55 + h * 0.38 + B[i] * 0.12 - (t > 0.95 ? 0.25 : 0));
-      o[3] = h * 26 + (1 - t) * 8 + B[i] * 0.8; o[4] = 0.88; o[5] = 0;
-    }, 0.42],
-    floor: [(o, i, x, y) => {
-      const j = 1 - ss$1(0.5, 3, Math.min(Math.min(x & 127, 127 - (x & 127)), Math.min(y & 127, 127 - (y & 127)))), q = (((x >> 7) * 5 + (y >> 7) * 11) % 7) / 7;
-      rgb(o, 0.93, 0.90, 0.85, 0.82 + q * 0.07 + B[i] * 0.07 - j * 0.3); o[3] = -j * 1.1; o[4] = 0.28 + j * 0.6 + A[i] * 0.16; o[5] = 0;
-    }, 1.6],
-    fabric: [(o, i, x, y) => {
-      const a = x >> 3, b = y >> 3, u = (x & 7) / 7 - 0.5, v = (y & 7) / 7 - 0.5, q = (a + b) & 1, h = q ? 1 - u * u * 3 : 1 - v * v * 3, st = (y & 127) < 5 ? 0.3 : 0;
-      rgb(o, 0.93, 0.91, 0.88, 0.62 + h * 0.3 + B[i] * 0.08 - st); o[3] = h * 1.3 - st * 5; o[4] = 0.93; o[5] = 0;
-    }, 1.1],
-    rock: [(o, i, x, y) => {
-      const s = Math.sin((y + B[i] * 70) * TAU * 7 / N$1) * 0.5 + 0.5, c = 1 - ss$1(0, 0.05, crack.e[i]);
-      rgb(o, 0.78, 0.57, 0.41, 0.72 + s * 0.14 + B[i] * 0.2 - c * 0.18); o[3] = B[i] * 1.6 + C[i] * 0.5 - c * 1.2 + s * 0.5; o[4] = 0.93; o[5] = 0;
-    }, 2.2]
-  };
-  const keys = Object.keys(jobs);
-  for (let i = 0; i < keys.length; i++) {
-    S[keys[i]] = make$1(...jobs[keys[i]]);
-    progress((i + 1) / keys.length);
-    await new Promise(r => setTimeout(r, 0));
-  }
-  const mac = new Uint8Array(N$1 * N$1 * 4);
-  for (let i = 0; i < N$1 * N$1; i++) { mac[i * 4] = A[i] * 255; mac[i * 4 + 1] = B[i] * 255; mac[i * 4 + 2] = V[i] * 255; mac[i * 4 + 3] = 255; }
-  S.macro = tex(mac);
-  return S;
-}
-
 function twigTexture(seed, green) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d'), r = rnd(seed); g.lineCap = 'round';
@@ -397,47 +253,16 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
 );
 
 const TILE = { sand: 4, asphalt: 3.6, bitume: 3.6, concrete: 2.4, pave: 2.4, stucco: 2.6, plaster: 2, wood: 0.9, metal: 1.8, steel: 1, corr: 1, tole: 1.5, cire: 2.4, clay: 1, floor: 2.4, rock: 2, carPlast: 0.3, carRub: 0.3, carInt: 0.26, carSeat: 0.2, carAlloy: 0.5 };
-const U$1 = { uMacro: { value: null } }, store = {};
+const U$1 = U$3, store = {};
 let T$2, env, env2;
 
-function weather(m, dust, mode = '') {
-  m.userData.dust = { value: dust };
-  m.onBeforeCompile = s => {
-    s.uniforms.uMacro = U$1.uMacro; s.uniforms.uDust = m.userData.dust;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 wq = vec4( transformed, 1.0 );
-      #ifdef USE_INSTANCING
-        wq = instanceMatrix * wq;
-      #endif
-      vW = ( modelMatrix * wq ).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform sampler2D uMacro; uniform float uDust;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 ma = texture2D( uMacro, vW.xz * 0.023 + vW.y * 0.011 ).rgb;
-      ${mode ? '' : 'float mw = texture2D( uMacro, vec2( vW.x + vW.z, vW.y ) * 0.16 ).g;'}
-      float dst = 0.0;
-      ${mode === 'ground' ? `
-      vec3 far = texture2D( map, vMapUv * 0.173 + 0.31 ).rgb;
-      diffuseColor.rgb = mix( diffuseColor.rgb, far, 0.4 ) * mix( 0.78, 1.16, ma.r );
-      float pk = smoothstep( 0.42, 0.62, texture2D( uMacro, vW.xz * 0.061 ).g );
-      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.86, 0.83, 0.80 ), pk * 0.6 );` : mode === 'drift' ? `
-      float al = smoothstep( 0.34, 0.8, diffuseColor.a + ( texture2D( uMacro, vW.xz * 0.31 ).g - 0.5 ) * 0.95 );
-      diffuseColor.rgb = texture2D( map, vMapUv ).rgb * mix( 0.8, 1.12, ma.r ); diffuseColor.a = al * 0.94;` : mode === 'paint' ? `
-      diffuseColor.a = smoothstep( 0.3, 0.46, texture2D( uMacro, vW.xz * 1.1 ).g * 0.7 + texture2D( uMacro, vW.xz * 0.21 ).g * 0.3 + max( diffuseColor.a - 1.0, 0.0 ) * 0.2 ) * 0.88;` : `
-      float st = texture2D( uMacro, vec2( ( vW.x + vW.z ) * 0.083, vW.y * 0.05 ) ).b;
-      diffuseColor.rgb *= mix( 0.84, 1.1, ma.r ) * mix( 1.0, 0.86 + 0.2 * st, min( uDust, 1.0 ) );
-      dst = ( 1.0 - smoothstep( 0.05, 0.35 + mw * 1.3, vW.y ) ) * uDust * 0.75;
-      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.60, 0.40, 0.215 ), clamp( dst, 0.0, 0.85 ) );`}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.97, clamp( dst, 0.0, 1.0 ) );');
-  };
-  m.customProgramCacheKey = () => 'w' + mode;
-  return m;
-}
-
-const std = (o, set) => new THREE.MeshStandardMaterial(set ? { map: T$2[set].map, normalMap: T$2[set].normalMap, roughnessMap: T$2[set].orm, metalnessMap: T$2[set].orm, roughness: 1, metalness: 1, vertexColors: true, ...o } : { vertexColors: true, ...o });
+const weather = patiner, std = (o, set) => set ? pbr(set, o) : new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
 const DUST = { stucco: 1, concrete: 0.9, metal: 0.7, wood: 0.7, corr: 0.35, clay: 0.25, steel: 0.4, rock: 0.5, pave: 0.45, asphalt: 0, floor: 0.2 };
 const make = {
-  sand: () => weather(std({ normalScale: new THREE.Vector2(1.15, 1.15), polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 6 }, 'sand'), 0, 'ground'),
-  bitume: () => weather(std({}, 'asphalt'), 0, 'ground'),
+  sand: () => weather(std({ normalScale: new THREE.Vector2(1.1, 1.1), polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 6 }, 'sand'), 0, 'desert'),
+  bitume: () => weather(std({}, 'asphalt'), 0, 'route'),
+  asphalt: () => weather(std({}, 'asphalt'), 0, 'route'),
+  pave: () => weather(std({}, 'pave'), 0, 'dalle'),
   drift: () => weather(std({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, 'sand'), 0, 'drift'),
   paint: () => weather(std({ transparent: true, depthWrite: false, roughness: 0.75, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0, 'paint'),
   ao: () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
@@ -445,7 +270,7 @@ const make = {
   gloss: () => std({ roughness: 0.24, metalness: 0.12 }),
   glass: () => std({ roughness: 0.04, metalness: 0.92, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }),
   verre: () => std({ roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
-  tole: () => weather(std({ roughness: 0.46, metalness: 0.35, normalMap: T$2.corr.normalMap, normalScale: new THREE.Vector2(0.9, 0.9) }), 0.4),
+  tole: () => weather(std({ metalness: 0.12, normalScale: new THREE.Vector2(0.9, 0.9) }, 'bardage'), 0.4),
   laque: () => weather(std({ roughness: 0.5, metalness: 0.25 }), 0.32),
   laqueI: () => std({ roughness: 0.5, metalness: 0.1 }),
   vitrine: () => std({ roughness: 0.04, metalness: 0.9, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
@@ -474,7 +299,7 @@ function M(name) {
 }
 const AMB = { value: new THREE.Color(0, 0, 0) }, ambiant = s => { s.uniforms.uAmb = AMB; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmb;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uAmb;'); };
 let CLR = 1; function clarte(k, a = 0) { AMB.value.setRGB(a, a * 0.94, a * 0.86); if (k === CLR) return; for (const [n, m] of Object.entries(store)) if (n.endsWith('I') && m.isMeshStandardMaterial) m.envMapIntensity *= k / CLR; if (store.ceil) store.ceil.emissiveIntensity = Math.min(0.86, 0.2 * k); CLR = k; }
-async function initMaterials(progress) { T$2 = await buildTextures(progress); U$1.uMacro.value = T$2.macro; return T$2; }
+async function initMaterials(progress, aniso) { T$2 = await creerTextures(progress, aniso); return T$2; }
 function setEnv(e, strong) {
   if (strong) env2 = e; else env = e;
   for (const m of Object.values(store)) if (m.isMeshStandardMaterial && (!!STRONG[m.userData.b] === !!strong || !strong)) { m.envMap = e; m.needsUpdate = true; }
@@ -985,7 +810,7 @@ function herbe() {
   if (TILE.herbe) return; TILE.herbe = 3.2; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), r = rnd(71); g.fillStyle = '#77803f'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 260; i++) { const x = r() * 512, y = r() * 512, R = 20 + r() * 70, G = g.createRadialGradient(x, y, 0, x, y, R), a = r() < 0.4 ? '150,132,72' : r() < 0.5 ? '96,112,48' : '126,138,66'; G.addColorStop(0, `rgba(${a},.34)`); G.addColorStop(1, `rgba(${a},0)`); for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) { g.setTransform(1, 0, 0, 1, dx, dy); g.fillStyle = G; g.fillRect(x - R, y - R, R * 2, R * 2); } } g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = 'round';
   for (let i = 0; i < 15000; i++) { const x = r() * 512, y = r() * 512, a = r() * 7, l = 3 + r() * 7, k = 0.62 + r() * 0.66, d = r() < 0.18; g.strokeStyle = d ? `rgb(${186 * k | 0},${164 * k | 0},${98 * k | 0})` : `rgb(${118 * k | 0},${134 * k | 0},${60 * k | 0})`; g.lineWidth = 0.8 + r() * 0.9; g.beginPath(); g.moveTo(x, y); g.lineTo((x + Math.cos(a) * l), (y + Math.sin(a) * l)); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const s = M('sand'); addMat('herbe', weathered(new THREE.MeshStandardMaterial({ map: t, normalMap: s.normalMap, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 1, metalness: 0, vertexColors: true }), 0, 'ground'), 1, s.envMap);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const s = M('sand'); addMat('herbe', weathered(new THREE.MeshStandardMaterial({ map: t, normalMap: s.normalMap, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 1, metalness: 0, vertexColors: true }), 0, 'pelouse'), 1, s.envMap);
 }
 
 function terrain(ctx, X, Z0) {
@@ -1031,7 +856,7 @@ function buildEnvironment(game) {
   { const o = 260, X = [VI.x0 - o, VI.x0, VI.x1, VI.x1 + o], Z = [VI.z0 - o, VI.z0, VI.z1, VI.z1 + o], U = (a, b, p) => { const n = Math.max(1, Math.round((b - a) / p)); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); }, tuile = (a, b, c, d, p) => { const A = U(a, b, p), B = U(c, d, p), P = [], UV = [], I = [], w = A.length; for (const z of B) for (const x of A) { P.push(x, terre(x, z), z); UV.push(x / 4, z / 4); } for (let j = 0; j + 1 < B.length; j++) for (let i = 0; i + 1 < w; i++) { const e = j * w + i; I.push(e, e + w, e + 1, e + 1, e + w, e + w + 1); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.length).fill(1), 3)); G.setIndex(I); G.computeVertexNormals(); const q = new THREE.Mesh(G, M('sand')); q.receiveShadow = true; q.name = 'terrain'; g.add(q); RS.voir(q, 440); };
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if (i === 1 && j === 1) { tuile(X[1], X[2], Z[1], Z[2], 60); continue; } const nx = i === 1 ? 3 : 1, nz = j === 1 ? 4 : 1; for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) tuile(X[i] + (X[i + 1] - X[i]) * a / nx, X[i] + (X[i + 1] - X[i]) * (a + 1) / nx, Z[j] + (Z[j + 1] - Z[j]) * b / nz, Z[j] + (Z[j + 1] - Z[j]) * (b + 1) / nz, 6.5); } }
 
-  const hw = R.width / 2; game.voirie = RS.construire(r); g.add(game.voirie.G); k.col.push(...game.voirie.col);
+  const hw = R.width / 2; game.voirie = RS.construire(r); champDuSol(RS); g.add(game.voirie.G); k.col.push(...game.voirie.col);
   for (const q of cfg.roads) for (const [x, z] of q.regards || []) { k.cyl('steel', x, 0, z, 0.36, 0.36, 0.03, 20, '#6f675c'); k.geo('steel', new THREE.TorusGeometry(0.33, 0.012, 4, 24), '#4f493f', { x, y: 0.032, z, rx: Math.PI / 2 }); }
 
   const main = cfg.roads[0], alongX = main.axis === 'x', pz = main.at + hw + R.sidewalk - 0.35, wires = [], W = [];
