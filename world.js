@@ -1521,16 +1521,16 @@ class Hose {
 }
 
 const euro = v => v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-const KEY = 'sablerive-1', r2$1 = v => Math.round(v * 100) / 100;
+const r2$1 = v => Math.round(v * 100) / 100;
 class Economy {
-  constructor(cfg, prices) {
+  constructor(cfg, prices, etat) {
     this.prices = prices; this.fn = []; this.baskets = {};
     this.s = { money: cfg.start.money, job: 'aucune', fuelDue: {}, inv: {}, log: [], done: 0 };
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.money === 'number') Object.assign(this.s, d); } catch {}
+    if (etat) Object.assign(this.s, etat);
   }
   on(f) { this.fn.push(f); }
-  garder() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch {} }
-  emit() { for (const f of this.fn) f(this); try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch {} }
+  garder() { this.ecrire?.(); }
+  emit() { for (const f of this.fn) f(this); this.ecrire?.(); }
   basket(l) { return this.baskets[l] ||= []; }
   move(v, n) { this.s.money = r2$1(this.s.money + v); this.s.log.unshift({ v, n }); this.s.log.length = Math.min(this.s.log.length, 6); this.emit(); }
   fuel(l, v) { this.s.fuelDue[l] = r2$1((this.s.fuelDue[l] || 0) + v); this.emit(); }
@@ -1823,8 +1823,8 @@ function phone(game) {
       text(c, 'Possessions', pad, 436, 22, '#8a6f50', 600); const inv = Object.entries(S.inv); if (!inv.length) text(c, 'Rien pour le moment', pad, 465, 25, '#5d4a36', 500); inv.slice(0, 2).forEach(([t, n], i) => text(c, `${n} × ${PRODUCTS[t].n}`, pad, 465 + i * 29, 25, '#33261a', 600, W - pad * 2)); if (inv.length > 2) { c.textAlign = 'right'; text(c, `+ ${inv.length - 2} autres`, W - pad, 436, 21, '#8a6f50', 600); c.textAlign = 'left'; }
       text(c, 'Dernières opérations', pad, 536, 22, '#8a6f50', 600); if (!S.log.length) text(c, 'Aucune', pad, 567, 25, '#5d4a36', 500); S.log.slice(0, 2).forEach((l, i) => { text(c, l.n, pad, 567 + i * 33, 25, '#33261a', 500, Math.abs(l.v) > 9999 ? 148 : 172); c.textAlign = 'right'; text(c, (l.v > 0 ? '+' : '−') + euro(Math.abs(l.v)), W - pad, 567 + i * 33, 25, l.v > 0 ? '#2f7a52' : '#a5402b', 700, 150); c.textAlign = 'left'; });
     }
-    c.fillStyle = '#e2cfa8'; c.fillRect(0, B, W, H - B); c.textAlign = 'center'; c.textBaseline = 'middle'; ['Accueil', 'Mes biens'].forEach((t, i) => { const x = i * W / 2, on = ong === i; c.fillStyle = on ? '#2f5a55' : '#f3e7d0'; c.beginPath(); c.roundRect(x + 8, B + 8, W / 2 - 16, H - B - 20, 16); c.fill(); text(c, t, x + W / 4, B + 46, 30, on ? '#fff' : '#33261a', 800, W / 2 - 28); const n = I.miens().length; text(c, i ? `${n} bien${n > 1 ? 's' : ''}` : 'Solde et activité', x + W / 4, B + 80, 20, on ? '#d8ebe2' : '#8a6f50', 600, W / 2 - 28); }); if (S.immo.nl && !ong) { c.fillStyle = '#c84a2e'; c.beginPath(); c.arc(W - 24, B + 20, 17, 0, 7); c.fill(); text(c, String(S.immo.nl), W - 24, B + 21, 23, '#fff', 800); }
-  }, 1.15); s.position.z = 0.0001; s.position.y = 0; g.add(s); game.cam.add(g); g.visible = false; const P = { on: false, t: 0, g, ecran: s, onglet: i => { ong = i; if (i) game.immo.lu(); s.userData.redraw(); }, toucher: (u, v) => { if (1 - v < 0.82) return; const i = u > 0.5 ? 1 : 0; if (i !== ong) { P.onglet(i); game.audio.tick(); } }, toggle: v => { const av = P.on; P.on = v ?? !P.on; if (P.on && !av) { if (game.eco.s.immo.nl) ong = 1; if (ong) game.immo.lu(); s.userData.net(1); s.userData.redraw(); } else if (!P.on && av) s.userData.net(0); document.body.classList.toggle('ph', P.on); game.audio.tick(); }, redraw: () => P.on && s.userData.redraw() };
+    c.fillStyle = '#e2cfa8'; c.fillRect(0, B, W, H - B); c.textAlign = 'center'; c.textBaseline = 'middle'; ['Accueil', 'Mes biens', 'Sauvegarde'].forEach((t, i) => { const x = i * W / 3, on = ong === i; c.fillStyle = on ? '#2f5a55' : '#f3e7d0'; c.beginPath(); c.roundRect(x + 5, B + 8, W / 3 - 10, H - B - 20, 14); c.fill(); text(c, t, x + W / 6, B + 46, 26, on ? '#fff' : '#33261a', 800, W / 3 - 18); const n = I.miens().length; text(c, ['Solde', `${n} bien${n > 1 ? 's' : ''}`, 'Ma partie'][i], x + W / 6, B + 80, 20, on ? '#d8ebe2' : '#8a6f50', 600, W / 3 - 18); }); if (S.immo.nl && !ong) { c.fillStyle = '#c84a2e'; c.beginPath(); c.arc(W * 2 / 3 - 16, B + 20, 17, 0, 7); c.fill(); text(c, String(S.immo.nl), W * 2 / 3 - 16, B + 21, 23, '#fff', 800); }
+  }, 1.15); s.position.z = 0.0001; s.position.y = 0; g.add(s); game.cam.add(g); g.visible = false; const P = { on: false, t: 0, g, ecran: s, onglet: i => { ong = i; if (i) game.immo.lu(); s.userData.redraw(); }, toucher: (u, v) => { if (1 - v < 0.82) return; const i = Math.min(2, Math.floor(u * 3)); if (i === 2) { P.toggle(false); game.sauve?.ouvrir(); return; } if (i !== ong) { P.onglet(i); game.audio.tick(); } }, toggle: v => { const av = P.on; P.on = v ?? !P.on; if (P.on && !av) { if (game.eco.s.immo.nl) ong = 1; if (ong) game.immo.lu(); s.userData.net(1); s.userData.redraw(); } else if (!P.on && av) s.userData.net(0); document.body.classList.toggle('ph', P.on); game.audio.tick(); }, redraw: () => P.on && s.userData.redraw() };
   P.update = (dt, pl) => { P.t = Math.max(0, Math.min(1, P.t + (P.on ? dt : -dt) * 4.5)); g.visible = P.t > 0; if (!g.visible) return; const e = 1 - (1 - P.t) ** 3, c = game.cam, t = Math.tan(c.fov * Math.PI / 360), z = Math.max(0.158 / 0.8 / (2 * t), 0.0765 / 0.66 / (2 * t * c.aspect)), sd = c.aspect > 1 ? t * c.aspect * z * 0.42 : 0; g.position.set(sd + (pl.sway?.[0] || 0) * 0.1, -0.24 * (1 - e) + (pl.sway?.[1] || 0) * 0.1, -z); g.rotation.set(-0.5 * (1 - e), -0.12 * (sd ? 1 : 0), 0); };
   return P;
 }

@@ -28,6 +28,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <link rel="modulepreload" href="hypermarket.js">
 <link rel="modulepreload" href="warehouse.js">
 <link rel="modulepreload" href="clothing.js">
+<link rel="modulepreload" href="saveSystem.js">
 <link rel="modulepreload" href="main.js">
 </head>
 <body>
@@ -154,6 +155,12 @@ body.cart #k-tl,body.cart #k-tr,body.cart #k-warn,body.cart #k-hb{display:none}.
 <section id="cus" aria-label="Personnalisation du pickup"><header><div><span id="cus-n"></span><span id="cus-s"></span></div><button id="cus-x" aria-label="Quitter sans acheter">✕</button></header><nav role="tablist"></nav><div class="gr"></div><p id="cus-t"></p><footer><button id="cus-a">Annuler</button><button id="cus-b">Acheter &amp; Appliquer</button></footer></section>
 <div id="toast" role="status"></div>
 <style>
+#part{font-size:17px!important}#sv-menu{min-height:52px;padding:0 24px;border-radius:26px;background:rgba(42,28,16,.62);color:#fff6e4;font-size:18px}
+#sauve{position:absolute;inset:0;z-index:40;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(14px + var(--t)) calc(16px + var(--r)) calc(14px + var(--b)) calc(16px + var(--l));background:rgba(30,18,8,.72)}#sauve.on{display:flex}
+#sauve section{margin:auto;width:min(100%,560px);padding:18px;border-radius:22px;background:#f3e7d0;color:#33261a}#sauve header{display:flex;align-items:center;justify-content:space-between;gap:12px}#sauve h2{font-size:26px;line-height:1.1}
+#sauve button{min-height:56px;padding:8px 16px;border-radius:16px;background:#2f5a55;color:#fff;font-size:18px;line-height:1.15;touch-action:manipulation}#sauve button:active{transform:scale(.97)}#sauve button:disabled{opacity:.5}#sauve #sv-x{min-width:52px;min-height:52px;padding:0;border-radius:26px;background:#e2cfa8;color:#33261a}
+#sauve p{font-weight:600;font-size:16px}#sv-d{margin:8px 0 12px}#sv-m{min-height:42px;margin-top:10px;color:#2f5a55}#sauve .mal{color:#a5301b}#sv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sauve #sv-n,#sauve #sv-non{background:#e2cfa8;color:#33261a}#sv-c{display:none;grid-template-columns:1fr 1fr;gap:10px}#sv-c p{grid-column:1/-1;font-size:18px}#sauve #sv-oui{background:#a5301b}
+#sauve.conf #sv-g{display:none}#sauve.conf #sv-c{display:grid}#sauve #sv-oui.fin{order:-1;outline:3px solid #a5301b;outline-offset:2px}#sv-c p{order:-2}
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding:24px calc(28px + var(--r)) calc(34px + var(--b)) calc(28px + var(--l));background:linear-gradient(transparent 34%,rgba(52,24,6,.72));transition:opacity .6s}
 .play #menu{opacity:0;pointer-events:none}
 h1{font-size:clamp(58px,17vmin,112px);line-height:.92;font-weight:700;letter-spacing:-.01em;color:#fff3da;text-shadow:0 2px 20px rgba(60,24,0,.45)}
@@ -163,7 +170,10 @@ h1{font-size:clamp(58px,17vmin,112px);line-height:.92;font-weight:700;letter-spa
 #go span{position:relative}#go .b{display:none}.ready #go .b{display:inline}.ready #go .a{display:none}
 #err{color:#ffd9c0}#menu #ver{font-size:15px;opacity:.75}
 </style>
-<main id="menu"><h1>Sablerive</h1><p>Un village au bord de la piste. Une station, une mairie, une supérette, un hypermarché, un dépôt de livraison, une agence immobilière, cinq maisons et 150 € en poche.</p><button id="go" disabled><i id="bar"></i><span class="a">Chargement</span><span class="b">Entrer dans le village</span></button><p id="ver">Version GitHub du 30 décembre, 13 h 40</p><p id="err"></p></main>
+<main id="menu"><h1>Sablerive</h1><p>Un village au bord de la piste. Une station, une mairie, une supérette, un hypermarché, un dépôt de livraison, une agence immobilière, cinq maisons et 150 € en poche.</p><button id="go" disabled><i id="bar"></i><span class="a">Chargement</span><span class="b">Entrer dans le village</span></button><button id="sv-menu">Sauvegarde</button><p id="part"></p><p id="ver">Version GitHub du 30 décembre, 14 h 10</p><p id="err"></p></main>
+<div id="sauve" role="dialog" aria-modal="true" aria-labelledby="sv-t"><section><header><h2 id="sv-t">Sauvegarde</h2><button id="sv-x" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18"/></svg></button></header><p id="sv-d"></p>
+<div id="sv-g"><button id="sv-ok">Sauvegarder maintenant</button><button id="sv-ex">Exporter la sauvegarde</button><button id="sv-im">Importer une sauvegarde</button><button id="sv-n">Nouvelle partie</button></div>
+<div id="sv-c"><p id="sv-q"></p><button id="sv-non">Annuler</button><button id="sv-oui">Oui, continuer</button></div><p id="sv-m" role="status"></p><input id="sv-f" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></section></div>
 <script type="module" src="main.js"></script>
 </body>
 </html>

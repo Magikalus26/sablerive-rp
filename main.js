@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SaveSystem } from './saveSystem.js';
 import { Economy, Sound, worldConfig, PRODUCTS, flag, terminal, panel, Shopping, Coffee, InteractionRegistry, sunDir, initMaterials, makeSky, setEnv, Activities, Hand, buildEnvironment, lotTransform, fuelSystem, vegetation, signaux, phone, relief, Gps, aim } from './world.js';
 import { Immo, buildLot, Salon, Bar } from './buildings.js';
 import { Hyper } from './hypermarket.js';
@@ -36,8 +37,10 @@ class Memoire {
 }
 
 const $ = i => document.getElementById(i), V = new THREE.Vector3();
-const game = window.game = { cfg: worldConfig, zones: [], ctxs: [], audio: new Sound(), eco: new Economy(worldConfig, PRODUCTS), shadowDirty: true, on: false, pad: { st: 0, th: 0, br: 0 }, fuels: [], fleet: [], chargers: [], get veh() { return this.fleet.find(t => t.seat) || null; } };
+const sauve = new SaveSystem();
+const game = window.game = { sauve, cfg: worldConfig, zones: [], ctxs: [], audio: new Sound(), eco: new Economy(worldConfig, PRODUCTS, sauve.etat), shadowDirty: true, on: false, pad: { st: 0, th: 0, br: 0 }, fuels: [], fleet: [], chargers: [], get veh() { return this.fleet.find(t => t.seat) || null; } };
 
+sauve.attacher(game);
 game.toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(game.tt); game.tt = setTimeout(() => e.classList.remove('on'), 3800); };
 game.addFlag = (c, ...p) => flag(game, c, ...p);
 game.addTerminal = (c, ...p) => terminal(game, c, ...p);
@@ -90,7 +93,7 @@ async function boot() {
   for (const c of game.ctxs) if (!c.lot.size) { c.relief = relief(c, game.reg); await wait(); }
   { const c = game.ctxs.find(x => x.custom); game.cus = c ? new Atelier(game, c) : { on: false }; } game.gps = new Gps(game); game.gps.brancher($('gps')); game.eco.on(() => game.gps.ct = 0);
   try { game.joueur = new Joueur(game); game.tat = new Encrage(game); game.seance = new Seance(game, game.tat); } catch (e) { console.error(e); }
-  bar(0.96); await wait(); game.mem.trier(); step(0); bar(1); document.body.classList.add('ready'); $('go').disabled = false; let t0 = performance.now();
+  bar(0.96); await wait(); game.mem.trier(); sauve.demarrer(); step(0); bar(1); document.body.classList.add('ready'); $('go').disabled = false; let t0 = performance.now();
   let ko = 0; const loop = t => { game.raf = requestAnimationFrame(loop); const e = (t - t0) / 1000, dt = Math.min(0.05, e); game.rdt = Math.min(0.2, e); fps(t - t0); t0 = t; if (!(dt > 0)) return; try { step(dt); } catch (x) { if (ko++ < 5) console.error(x); } }; if (!window.__still) requestAnimationFrame(loop);
 }
 
@@ -130,11 +133,11 @@ const BT = [], press = (i, f) => {
   const go = (e, k = e.type) => { const n = performance.now(), haut = /up|end|click/.test(k), d = n - t, q = Math.abs(e.timeStamp - s); if (haut) { const o = bas || d < 900; bas = false; t = n; if (o) return; } else { bas = true; if (lead && lead !== k && (d < 900 || q < 60)) return; } lead = k; t = n; s = e.timeStamp; f(); };
   for (const n of ['pointerdown', 'touchstart', 'touchend', 'click']) el.addEventListener(n, e => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); go(e); }, { passive: false }); BT.push([el, go]);
 };
-for (const n of ['pointerdown', 'touchstart']) document.addEventListener(n, e => { if (!game.on || game.cus.on) return; const p = e.changedTouches ? e.changedTouches[0] : e; for (const [el, go] of BT) { if (el.contains(e.target) || !/^(use|alt)$/.test(el.id) || getComputedStyle(el).visibility !== 'visible') continue; const r = el.getBoundingClientRect(); if (p.clientX < r.left || p.clientX > r.right || p.clientY < r.top || p.clientY > r.bottom) continue; e.preventDefault(); e.stopPropagation(); return go(e); } }, { capture: true, passive: false });
+for (const n of ['pointerdown', 'touchstart']) document.addEventListener(n, e => { if (!game.on || game.cus.on || sauve.ouvert) return; const p = e.changedTouches ? e.changedTouches[0] : e; for (const [el, go] of BT) { if (el.contains(e.target) || !/^(use|alt)$/.test(el.id) || getComputedStyle(el).visibility !== 'visible') continue; const r = el.getBoundingClientRect(); if (p.clientX < r.left || p.clientX > r.right || p.clientY < r.top || p.clientY > r.bottom) continue; e.preventDefault(); e.stopPropagation(); return go(e); } }, { capture: true, passive: false });
 const LB = []; game.lache = () => { for (const f of LB) f(); }; const hold = (i, f) => { const e = $(i), up = () => { e.classList.remove('dn'); f(0); }; LB.push(up); e.addEventListener('touchstart', v => v.preventDefault(), { passive: false }); e.addEventListener('pointerdown', v => { v.preventDefault(); v.stopPropagation(); try { e.setPointerCapture(v.pointerId); } catch {} e.classList.add('dn'); f(1); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(n, up); };
 hold('gas', v => game.pad.th = v); hold('brk', v => game.pad.br = v); hold('k-horn', v => horn(!!v)); hold('fk-u', v => game.fk = v ? 1 : 0); hold('fk-d', v => game.fk = v ? -1 : 0); for (const k of ['lights', 'warn', 'hb', 'fx', 'tl', 'tr', 'vue']) press('k-' + k, () => game.veh?.toggle(k)); press('out', () => game.veh?.exit());
 { const w = $('whl'), n = w.querySelector('i'); let id = null; const mv = e => { const b = w.getBoundingClientRect(), v = Math.max(-1, Math.min(1, (e.clientX - b.left - b.width / 2) / (b.width / 2 - 26))); game.pad.st = Math.abs(v) < 0.07 ? 0 : Math.sign(v) * (0.18 + 0.82 * Math.abs(v)); n.style.transform = `translateX(${v * (b.width / 2 - 32)}px)`; }, up = e => { if (e.pointerId !== id) return; id = null; game.pad.st = 0; n.style.transform = ''; w.classList.remove('dn'); }; LB.push(() => up({ pointerId: id })); w.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); w.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (id !== null) return; id = e.pointerId; try { w.setPointerCapture(id); } catch {} w.classList.add('dn'); mv(e); }); w.addEventListener('pointermove', e => e.pointerId === id && mv(e)); for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(q, up); }
 press('use', use); press('tel', ph); press('bag', () => { if (!game.foc && !game.bl) game.cargo.bagNext(); }); press('rot', () => { if (game.qua && !game.cargo.held) { game.qua.use(); game.lab = game.wl = game.wt = null; ai = 1; return; } game.cargo.turn += Math.PI / 4; ai = 1; game.audio.tick(); }); press('back', () => game.focus(null)); press('sip', () => boire()); press('alt', alt); press('pli', () => { const w = game.ter; if (!w || game.cus.on || game.foc || game.veh) return; w.use(); game.lab = game.wl = game.wt = null; ai = 1; }); press('rl', () => game.reg.spin(1)); press('rr', () => game.reg.spin(-1));
-$('go').addEventListener('click', () => { if (game.on || $('go').disabled) return; game.on = game.ctl.on = true; game.audio.start(); document.body.classList.add('play'); game.activities.job !== 'aucune' && game.toast(game.activities.status()); setTimeout(() => document.body.classList.add('known'), 7000); });
+$('go').addEventListener('click', () => { if (game.on || $('go').disabled) return; game.on = game.ctl.on = true; game.audio.start(); document.body.classList.add('play'); const rep = sauve.bienvenue(); if (game.activities.job !== 'aucune') setTimeout(() => game.toast(game.activities.status()), rep ? 4200 : 0); setTimeout(() => document.body.classList.add('known'), 7000); });
 document.addEventListener('visibilitychange', () => { const c = game.audio.c; if (c) document.hidden ? c.suspend() : c.resume(); });
 boot().catch(e => { console.error(e); $('err').textContent = 'Le chargement 3D a échoué : ' + e.message; });

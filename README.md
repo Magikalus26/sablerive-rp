@@ -18,6 +18,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `hypermarket.js` | Hypermarché, rayons, caisses, chariots, distributeurs, arrière-boutique |
 | `warehouse.js` | Grand entrepôt, quais, machines, métier logistique |
 | `clothing.js` | Boutique de vêtements, bijoux, pliage, sacs, caisses |
+| `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |
 

@@ -1,0 +1,123 @@
+export const SAVE_VERSION = 1, SAVE_KEY = 'sablerive_rp_save_v1';
+const JEU = 'sablerive-rp', SECOURS = SAVE_KEY + '_secours', ANCIENNE = 'sablerive-1', J = 1440, MAX = 4e6;
+
+const SECTIONS = {
+  economie: { money: 'number', log: 'array', fuelDue: 'object', job: 'string', done: 'number', bonus: 'any' },
+  personnage: { pos: 'object', tenue: 'object', tat: 'object' },
+  vehicules: { truck: 'object', perso: 'object', camion: 'object', autos: 'array', salon: 'array', hy: 'object' },
+  objets: { inv: 'object', objs: 'array', props: 'object' },
+  lieux: { ent: 'object', bar: 'object', mo: 'object', liv: 'object', plan: 'number' }
+};
+const DEFAUTS = {
+  temps: () => ({ t: 480 }), economie: () => ({ money: 150, job: 'aucune', fuelDue: {}, log: [], done: 0 }), personnage: () => ({}),
+  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), autres: () => ({})
+};
+const objet = v => !!v && typeof v === 'object' && !Array.isArray(v), deux = v => String(v).padStart(2, '0');
+const type = (v, t) => t === 'any' ? v !== undefined : t === 'array' ? Array.isArray(v) : t === 'object' ? objet(v) : t === 'number' ? Number.isFinite(v) : typeof v === t;
+const instant = t => ({ jour: Math.floor(t / J) + 1, heure: `${deux(Math.floor(t % J / 60))}:${deux(Math.floor(t % 60))}` });
+
+export function versSauvegarde(etat) {
+  const s = { ...etat }, d = { jeu: JEU, saveVersion: SAVE_VERSION, savedAt: new Date().toISOString() }, { t = 480, ...immo } = s.immo || {}; delete s.immo;
+  d.temps = { ...instant(t), t: Math.round(t * 100) / 100 }; d.immobilier = immo;
+  for (const n in SECTIONS) { d[n] = {}; for (const k in SECTIONS[n]) if (k in s) { d[n][k] = s[k]; delete s[k]; } }
+  d.autres = s; return d;
+}
+export function versEtat(d) {
+  const s = { ...d.autres }; for (const n in SECTIONS) for (const k in SECTIONS[n]) if (type(d[n][k], SECTIONS[n][k])) s[k] = d[n][k];
+  s.immo = { ...d.immobilier, t: d.temps.t }; return s;
+}
+
+const MIGRATIONS = { 0: d => versSauvegarde(d) };
+export function migrateSave(data) {
+  let d = data, v = Number.isInteger(d.saveVersion) ? d.saveVersion : 0; while (v < SAVE_VERSION) { d = MIGRATIONS[v](d); v++; }
+  d = { ...d, saveVersion: SAVE_VERSION }; for (const n in DEFAUTS) d[n] = { ...DEFAUTS[n](), ...(objet(d[n]) ? d[n] : {}) };
+  if (!type(d.temps.t, 'number') || d.temps.t < 0) d.temps.t = 480; Object.assign(d.temps, instant(d.temps.t));
+  const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
+  return d;
+}
+export function verifier(txt) {
+  if (typeof txt !== 'string' || !txt.trim()) throw new Error('Ce fichier est vide.'); if (txt.length > MAX) throw new Error('Ce fichier est trop gros pour être une sauvegarde.');
+  let d; try { d = JSON.parse(txt, (k, v) => k === '__proto__' ? undefined : v); } catch { throw new Error('Ce fichier est abîmé ou n’est pas un fichier JSON.'); }
+  const vieux = objet(d) && d.saveVersion === undefined && d.jeu === undefined && Number.isFinite(d.money) && objet(d.fuelDue);
+  if (!objet(d) || !vieux && d.jeu !== JEU) throw new Error('Ce fichier ne vient pas de Sablerive RP.');
+  if (!vieux && (!Number.isInteger(d.saveVersion) || d.saveVersion < 1)) throw new Error('Cette sauvegarde n’a pas de version valide.');
+  if (d.saveVersion > SAVE_VERSION) throw new Error('Cette sauvegarde vient d’une version plus récente du jeu. Rechargez la page, puis réessayez.');
+  if (!vieux && (!objet(d.economie) || !Number.isFinite(d.economie.money))) throw new Error('Cette sauvegarde est incomplète : le solde est illisible.');
+  return migrateSave(d);
+}
+
+const boite = {
+  lire(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  ecrire(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  oter(k) { try { localStorage.removeItem(k); return true; } catch { return false; } }
+};
+const pose = v => { try { return structuredClone(v); } catch { return JSON.parse(JSON.stringify(v)); } };
+
+export class SaveSystem {
+  constructor() {
+    this.game = null; this.pret = false; this.bloque = false; this.minuteur = 0; this.etat = null; this.date = null; this.erreur = ''; this.ouvert = false; this.pas = 0; this.taille = 0;
+    const lu = this.lire(); if (lu) { this.data = lu; this.date = lu.savedAt; this.etat = pose(versEtat(lu)); }
+    this.brancher();
+  }
+  lire() {
+    const a = boite.lire(SAVE_KEY); if (a) { try { const d = verifier(a); boite.ecrire(SECOURS, a); return d; } catch {} try { this.secours = true; return verifier(boite.lire(SECOURS)); } catch { this.secours = false; } return null; }
+    const v = boite.lire(ANCIENNE); if (v) try { return verifier(v); } catch {} return null;
+  }
+  attacher(game) { this.game = game; game.eco.ecrire = () => this.demander(); }
+  demarrer() {
+    this.placer(); this.pret = true; this.resume(); setInterval(() => { if (this.game.on && !document.hidden) this.sauver(); }, 60000);
+    const fin = () => { if (this.game.on) this.sauver(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) fin(); }); addEventListener('pagehide', fin); addEventListener('freeze', fin);
+    addEventListener('storage', e => { if (e.key !== SAVE_KEY || this.bloque) return; this.bloque = true; this.game.toast('Partie ouverte dans un autre onglet : la sauvegarde est en pause ici.'); });
+    try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+  }
+
+  capturer() {
+    const g = this.game, s = g.eco.s, r = v => Math.round(v * 100) / 100, sur = f => { try { f(); } catch (e) { console.warn('sauvegarde', e); } };
+    sur(() => g.cargo.etat()); for (const t of g.fleet) sur(() => t.save?.()); sur(() => { if (g.logi) g.logi.S.e = g.logi.manut.sauve(); });
+    sur(() => { const p = g.player, v = g.veh; let { x, y, z } = p.pos, a = p.yaw; if (v) { const e = v.D?.ex?.[0]; [x, z] = e && v.world ? v.world(...e) : [v.x + Math.sin(v.yaw) * 1.6, v.z + Math.cos(v.yaw) * 1.6]; y = v.y + 0.1; a = v.yaw - Math.PI / 2; } if ([x, y, z, a].every(Number.isFinite)) s.pos = { x: r(x), y: r(y), z: r(z), r: r(a), i: r(p.pitch) }; });
+    return versSauvegarde(s);
+  }
+  demander() { if (!this.pret || this.bloque || !this.game.on || this.minuteur) return; this.minuteur = setTimeout(() => { this.minuteur = 0; this.sauver(); }, 700); }
+  sauver(manuel) {
+    if (!this.pret || this.bloque && !manuel) return false; clearTimeout(this.minuteur); this.minuteur = 0; let d, t; try { d = this.capturer(); t = JSON.stringify(d); } catch (e) { console.error(e); this.erreur = 'La partie n’a pas pu être préparée.'; return false; }
+    const ok = this.ecrire(t); if (ok) { this.bloque = false; this.data = d; this.date = d.savedAt; this.taille = t.length; if (this.erreur) this.erreur = ''; } else { const n = !this.erreur; this.erreur = 'Le stockage de Safari est plein ou bloqué. Exportez votre partie pour ne rien perdre.'; if (n) this.game.toast(this.erreur); }
+    if (this.ouvert) this.resume(); return ok;
+  }
+  ecrire(t) { if (boite.ecrire(SAVE_KEY, t)) { boite.oter(ANCIENNE); if (this.nu) this.nu = !boite.ecrire(SECOURS, t); return true; } this.nu = true; boite.oter(SECOURS); boite.oter(ANCIENNE); return boite.ecrire(SAVE_KEY, t); }
+  placer() {
+    const p = this.game.player, s = this.game.eco.s.pos, d = this.game.cfg.spawn, k = this.game.bounds; if (!objet(s) || ![s.x, s.y, s.z, s.r].every(Number.isFinite) || k && (s.x < k.x0 || s.x > k.x1 || s.z < k.z0 || s.z > k.z1)) return;
+    p.pos.set(s.x, s.y + 0.05, s.z); p.pos.y = p.floor(); for (let i = 0; i < 6; i++) { p.collide(); p.pos.y = p.floor(); } const e = Math.hypot(p.pos.x - s.x, p.pos.z - s.z);
+    if (!(e < 2.2) || !Number.isFinite(p.pos.y) || Math.abs(p.pos.y - s.y) > 2.5) { p.pos.set(d.x, 0, d.z); p.pos.y = p.floor(); return; }
+    p.eye = p.pos.y; p.vel.set(0, 0); p.yaw = p.ty = s.r; p.pitch = p.tp = Math.max(-1.2, Math.min(1.2, s.i || 0));
+  }
+  bienvenue() { if (!this.etat) return false; const { jour, heure } = this.data.temps; this.game.toast(`${this.secours ? 'Copie de secours restaurée' : 'Partie restaurée'} — Jour ${jour}, ${heure}`); return true; }
+
+  exporter() {
+    let t = ''; if (this.pret && this.game.on) { try { const d = this.capturer(); this.data = d; t = JSON.stringify(d, null, 1); } catch {} } if (!t && this.data) t = JSON.stringify(this.data, null, 1); if (!t) return this.dire('Aucune partie à exporter pour le moment.', 1);
+    const nom = `sablerive-save-jour${this.data.temps.jour}.json`, b = new Blob([t], { type: 'application/json' });
+    try { if (navigator.standalone) { const f = new File([b], nom, { type: 'application/json' }); if (navigator.canShare?.({ files: [f] })) { navigator.share({ files: [f] }).then(() => this.dire(`${nom} exporté.`), e => { if (e.name !== 'AbortError') this.lien(b, nom); }); return; } } this.lien(b, nom); } catch { this.dire('L’export a échoué. Réessayez dans Safari.', 1); }
+  }
+  lien(b, nom) { const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = nom; a.style.display = 'none'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); this.dire(`${nom} créé. Retrouvez-le dans l’app Fichiers, dossier Téléchargements.`); }
+  importer(f) {
+    if (!f) return; if (f.size > MAX) return this.dire('Ce fichier est trop gros pour être une sauvegarde.', 1); this.dire('Lecture du fichier…'); const r = new FileReader(); r.onerror = () => this.dire('Ce fichier n’a pas pu être lu.', 1);
+    r.onload = () => { let d; try { d = verifier(String(r.result).replace(/^\uFEFF/, '')); } catch (e) { return this.dire(e.message + ' Votre partie actuelle n’a pas changé.', 1); } const av = boite.lire(SAVE_KEY); if (!this.ecrire(JSON.stringify(d))) { if (av) boite.ecrire(SAVE_KEY, av); return this.dire('Le stockage de Safari est plein ou bloqué : import impossible. Votre partie actuelle n’a pas changé.', 1); } this.recharger(`Partie importée : Jour ${d.temps.jour}, ${d.temps.heure}. Chargement…`); }; r.readAsText(f);
+  }
+  effacer() { const av = boite.lire(SAVE_KEY); if (!boite.oter(SAVE_KEY)) return this.dire('Safari refuse d’effacer la partie.', 1); boite.oter(ANCIENNE); if (av) boite.ecrire(SECOURS, av); this.recharger('Nouvelle partie. Chargement…'); }
+  recharger(t) { this.bloque = true; this.pret = false; clearTimeout(this.minuteur); this.dire(t); for (const b of this.el.querySelectorAll('button')) b.disabled = true; setTimeout(() => location.reload(), 900); }
+
+  brancher() {
+    const $ = i => document.getElementById(i), e = this.el = $('sauve'); if (!e) return; const clic = (i, f) => $(i)?.addEventListener('click', v => { v.stopPropagation(); f(); });
+    clic('sv-menu', () => this.ouvrir()); clic('sv-x', () => this.fermer()); clic('sv-ok', () => { if (!this.game?.on) return this.dire(this.data ? 'Entrez dans le village pour enregistrer de nouveaux progrès.' : 'Aucune partie en cours pour le moment.'); this.bloque = false; this.sauver(1) ? this.dire('Partie sauvegardée.') : this.dire(this.erreur, 1); });
+    clic('sv-ex', () => this.exporter()); clic('sv-im', () => { const f = $('sv-f'); f.value = ''; f.click(); }); $('sv-f').addEventListener('change', v => this.importer(v.target.files?.[0]));
+    clic('sv-n', () => this.etape(1)); clic('sv-non', () => this.etape(0)); clic('sv-oui', () => { if (performance.now() - this.tp < 600) return; this.pas === 1 ? this.etape(2) : this.pas === 2 && this.effacer(); }); this.resume();
+  }
+  etape(n) { const $ = i => document.getElementById(i); this.pas = n; this.tp = performance.now(); this.el.classList.toggle('conf', n > 0); $('sv-q').textContent = n === 2 ? 'Dernière confirmation : votre argent, vos biens et vos véhicules seront perdus.' : 'Effacer la partie en cours et repartir de zéro ?'; $('sv-oui').textContent = n === 2 ? 'Tout effacer' : 'Oui, continuer'; $('sv-oui').classList.toggle('fin', n === 2); this.dire(n ? 'Conseil : exportez d’abord votre partie.' : ''); }
+  ouvrir() { if (!this.el) return; this.ouvert = true; this.etape(0); this.el.classList.add('on'); this.game?.ctl?.reset(); this.game?.lache?.(); this.resume(); document.getElementById('sv-x').focus({ preventScroll: true }); }
+  fermer() { this.ouvert = false; this.pas = 0; this.el.classList.remove('on', 'conf'); }
+  dire(t, mal) { const m = document.getElementById('sv-m'); if (!m) return; m.textContent = t; m.classList.toggle('mal', !!mal); }
+  resume() {
+    const a = document.getElementById('sv-d'), b = document.getElementById('part'), d = this.data; if (!a) return; let t = 'Aucune sauvegarde pour le moment.';
+    if (d) { const q = new Date(d.savedAt || NaN), v = !Number.isNaN(q.getTime()), j = v && q.toDateString() === new Date().toDateString(); t = `Jour ${d.temps.jour}, ${d.temps.heure}, ${d.economie.money.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` + (v ? `. Dernière sauvegarde ${j ? '' : 'le ' + q.toLocaleDateString('fr-FR') + ' '}à ${q.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''); }
+    a.textContent = this.erreur || t; a.classList.toggle('mal', !!this.erreur); if (b && d && !this.game?.on) b.textContent = `Partie en cours : Jour ${d.temps.jour}, ${d.temps.heure}`;
+  }
+}
