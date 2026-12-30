@@ -1,4 +1,4 @@
-export const SAVE_VERSION = 1, SAVE_KEY = 'sablerive_rp_save_v1';
+export const SAVE_VERSION = 2, SAVE_KEY = 'sablerive_rp_save_v1';
 const JEU = 'sablerive-rp', SECOURS = SAVE_KEY + '_secours', ANCIENNE = 'sablerive-1', J = 1440, MAX = 4e6;
 
 const SECTIONS = {
@@ -6,11 +6,12 @@ const SECTIONS = {
   personnage: { pos: 'object', tenue: 'object', tat: 'object' },
   vehicules: { truck: 'object', perso: 'object', camion: 'object', autos: 'array', salon: 'array', hy: 'object' },
   objets: { inv: 'object', objs: 'array', props: 'object' },
-  lieux: { ent: 'object', bar: 'object', mo: 'object', liv: 'object', plan: 'number' }
+  lieux: { ent: 'object', bar: 'object', mo: 'object', liv: 'object', plan: 'number' },
+  mobilier: { mb: 'object' }
 };
 const DEFAUTS = {
   temps: () => ({ t: 480 }), economie: () => ({ money: 150, job: 'aucune', fuelDue: {}, log: [], done: 0 }), personnage: () => ({}),
-  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), autres: () => ({})
+  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), autres: () => ({})
 };
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v), deux = v => String(v).padStart(2, '0');
 const type = (v, t) => t === 'any' ? v !== undefined : t === 'array' ? Array.isArray(v) : t === 'object' ? objet(v) : t === 'number' ? Number.isFinite(v) : typeof v === t;
@@ -27,7 +28,7 @@ export function versEtat(d) {
   s.immo = { ...d.immobilier, t: d.temps.t }; return s;
 }
 
-const MIGRATIONS = { 0: d => versSauvegarde(d) };
+const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }) };
 export function migrateSave(data) {
   let d = data, v = Number.isInteger(d.saveVersion) ? d.saveVersion : 0; while (v < SAVE_VERSION) { d = MIGRATIONS[v](d); v++; }
   d = { ...d, saveVersion: SAVE_VERSION }; for (const n in DEFAUTS) d[n] = { ...DEFAUTS[n](), ...(objet(d[n]) ? d[n] : {}) };
@@ -73,7 +74,7 @@ export class SaveSystem {
 
   capturer() {
     const g = this.game, s = g.eco.s, r = v => Math.round(v * 100) / 100, sur = f => { try { f(); } catch (e) { console.warn('sauvegarde', e); } };
-    sur(() => g.cargo.etat()); for (const t of g.fleet) sur(() => t.save?.()); sur(() => { if (g.logi) g.logi.S.e = g.logi.manut.sauve(); });
+    sur(() => g.cargo.etat()); sur(() => g.mb?.etat()); for (const t of g.fleet) sur(() => t.save?.()); sur(() => { if (g.logi) g.logi.S.e = g.logi.manut.sauve(); });
     sur(() => { const p = g.player, v = g.veh; let { x, y, z } = p.pos, a = p.yaw; if (v) { const e = v.D?.ex?.[0]; [x, z] = e && v.world ? v.world(...e) : [v.x + Math.sin(v.yaw) * 1.6, v.z + Math.cos(v.yaw) * 1.6]; y = v.y + 0.1; a = v.yaw - Math.PI / 2; } if ([x, y, z, a].every(Number.isFinite)) s.pos = { x: r(x), y: r(y), z: r(z), r: r(a), i: r(p.pitch) }; });
     return versSauvegarde(s);
   }

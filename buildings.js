@@ -1588,4 +1588,4 @@ function buildLot(game, lot, tr) {
   return ctx;
 }
 
-export { Bar, CONSO, Immo, Salon, bacG, boule, buildLot, ct, dresser, horloge$1 as horloge, numero, rayon$1 as rayon, rideau };
+export { Bar, CONSO, Immo, Salon, bacG, boule, buildLot, buildingTypes, ct, dresser, horloge$1 as horloge, numero, rayon$1 as rayon, rideau };
