@@ -29,6 +29,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `recyclingPlant.js` | Usine de recyclage : quais, tapis de tri, presse à balles, bureau de supervision, vente et livraison des balles |
 | `incinerationPlant.js` | Usine d’incinération : fosse, grue à grappin, four, turbine, cheminées, salle de contrôle, vente d’énergie |
 | `powerPlant.js` | Centrale électrique : turbines, tours de refroidissement, poste haute tension, lignes, solaire, salle de commande, pannes et vente |
+| `waterTreatmentPlant.js` | Station d’épuration : bassins, filtration, pompes, laboratoire, salle de contrôle, boues et rejet à la rivière |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |
