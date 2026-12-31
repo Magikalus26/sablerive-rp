@@ -24,7 +24,7 @@ const medic = C => class extends C {
   feux(x, y, w) { const o = new THREE.Group(); this.lz = D2.map((s, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.072, w * 0.34), i ? FEU.r0 : FEU.b0); m.position.set(x, y + 0.075, s * w * 0.31); m.name = 'gyrophare_' + i; o.add(m); return m; }); this.lz.forEach(m => m.scale.set(1.36, 1.2, 1.08)); this.m.body.add(o); this.fz = o; this.gl = { p: new THREE.Vector3(0, -99, 0), c: '#5f9dff', i: 0, car: true }; this.fh = y; this.fx0 = x; this.game.lamps.push(this.gl); }
   clignote(dt) {
     const g = this.game; if (!this.lz) return; if (this.gyro) { this.gt = ((this.gt || 0) + dt) % 0.8; const a = this.gt < 0.4, f = this.gt % 0.2 < 0.12, k = (a ? 2 : 1) * (f ? 1 : 0); if (k !== this.gk) { this.gk = k; this.lz[0].material = a && f ? FEU.b1 : FEU.b0; this.lz[1].material = !a && f ? FEU.r1 : FEU.r0; } this.gl.c = a ? '#4f8dff' : '#ff4a36'; this.gl.i = f ? 26 : 0; this.gl.p.set(this.fx0, this.fh + 0.7, 0).applyMatrix4(this.m.root.matrixWorld); this.gl.p.y += this.y; } else if (this.gk !== 0) { this.gk = 0; this.lz[0].material = FEU.b0; this.lz[1].material = FEU.r0; this.gl.i = 0; }
-    if (this.sirene && (this.seat || this.on)) { if ((this.st = (this.st || 0) - dt) < 0) { this.sn = (this.sn || 0) ^ 1; this.st = 0.54; const d = H2(this.x - g.cam.position.x, this.z - g.cam.position.z), v = (this.seat && !this.vue.dehors ? 0.03 : 0.05) / (1 + d * 0.06); g.audio.tone(this.sn ? 435 : 580, v, 0.52, 0, 'square'); g.audio.tone(this.sn ? 438 : 584, v * 0.7, 0.52, 0, 'sawtooth'); } } else if (this.sirene && !this.seat) { this.sirene = false; }
+    if (this.sirene && (this.seat || this.on)) { if ((this.st = (this.st || 0) - dt) < 0) { this.sn = (this.sn || 0) ^ 1; this.st = 0.54; const d = H2(this.x - g.cam.position.x, this.z - g.cam.position.z), v = (this.seat && !this.vue.dehors ? 0.03 : 0.05) / (1 + d * 0.06), T = this.tons || [435, 580]; g.audio.tone(this.sn ? T[0] : T[1], v, 0.52, 0, 'square'); g.audio.tone(this.sn ? T[0] + 3 : T[1] + 4, v * 0.7, 0.52, 0, 'sawtooth'); } } else if (this.sirene && !this.seat) { this.sirene = false; }
   }
   toggle(k) { const g = this.game; if (k === 'gyro') { this.gyro = !this.gyro; if (!this.gyro) this.sirene = false; g.audio.tick(); return g.sync(); } if (k === 'sirene') { this.sirene = !this.sirene; if (this.sirene) this.gyro = true; this.st = 0; g.audio.tick(); return g.sync(); } super.toggle(k); }
   saved(c) { return this.game.eco.s.hop?.v?.[c.id]; }
@@ -54,7 +54,7 @@ class Smur extends medic(Suv) {
 }
 
 class Campus extends Voiturette {
-  constructor(game, c) { super(game, c); this.modele = null; this.electrique = this.sans4x4 = 1; this.monter = 'Conduire la voiturette'; const K = new Kit(); for (const s of D2) K.box('gloss', 0.05, 0.62, s * 0.715, 0.9, 0.1, 0.008, BU, { b: 0 }); K.box('gloss', -0.4, 1.53, 0, 0.12, 0.08, 0.36, '#f0a21e', { b: 0.03 }); this.m.body.add(...K.meshes(false)); }
+  constructor(game, c) { super(game, c); this.modele = null; this.electrique = this.sans4x4 = 1; this.vR = 0.158; this.siege = { p: [-0.31, 0.6], a: [0.47, 0.44], b: [0.26, 0.42], w: 0.13 }; this.monter = 'Conduire la voiturette'; const K = new Kit(); for (const s of D2) K.box('gloss', 0.05, 0.62, s * 0.715, 0.9, 0.1, 0.008, BU, { b: 0 }); K.box('gloss', -0.4, 1.53, 0, 0.12, 0.08, 0.36, '#f0a21e', { b: 0.03 }); this.m.body.add(...K.meshes(false)); }
   saved(c) { return this.game.eco.s.hop?.v?.[c.id]; }
   save() { const S = this.game.eco.s.hop ||= {}; (S.v ||= {})[this.id] = { x: r2(this.x), y: r2(this.y), z: r2(this.z), yaw: r2(this.yaw), fuel: r2(this.tank.v) }; }
   tow() { this.c.home = { x: this.home.x, z: this.home.z, yaw: this.home.yaw, y: 0.05 }; super.tow(); }
@@ -83,21 +83,21 @@ function buildHelico() {
 const plaqueV = (K, P, t, c) => K.geo('carPaint', new THREE.ExtrudeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(...p))), { depth: t, bevelEnabled: false }), c, { z: -t / 2 });
 
 class Lointain {
-  constructor(game, L, nom, pres = 22) {
+  constructor(game, L, nom, pres = 22, fin = 1) {
     Object.assign(this, { game, L, p2: pres * pres, t: 0 }); const v = L[0], r = v.m.root, G = {}, N3 = new THREE.Matrix3(), I = new THREE.Matrix4(), T = new THREE.Matrix4(), O = new THREE.Vector3(), S = new THREE.Vector3(); r.updateMatrixWorld(true); I.copy(r.matrixWorld).invert();
     r.traverse(m => {
       if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.color) return; const n = m.material.name, g = m.geometry; if (!/^(carPaint|carPlast|carGlass|carAlloy|carRub|carMir|carSeat|lamps|gloss|metal|steel|flat|concrete)$/.test(n)) return; g.computeBoundingSphere(); if (g.boundingSphere.radius < 0.05) return; for (let q = m; q !== r; q = q.parent) if (!q.visible) return;
       const k = /Glass|Paint|lamps/.test(n) ? n : 'carPlast', a = G[k] ||= { p: [], n: [], u: [], c: [], i: [] }, o = a.p.length / 3, A = g.attributes; T.multiplyMatrices(I, m.matrixWorld); N3.getNormalMatrix(T);
       for (let i = 0; i < A.position.count; i++) { O.fromBufferAttribute(A.position, i).applyMatrix4(T); S.fromBufferAttribute(A.normal, i).applyMatrix3(N3).normalize(); a.p.push(O.x, O.y, O.z); a.n.push(S.x, S.y, S.z); a.u.push(A.uv ? A.uv.getX(i) : 0, A.uv ? A.uv.getY(i) : 0); a.c.push(A.color.getX(i), A.color.getY(i), A.color.getZ(i)); }
-      const J = g.index?.array, nb = J ? J.length : A.position.count; for (let i = 0; i < nb; i += 3) { const [x, y, z] = [0, 1, 2].map(q => (J ? J[i + q] : i + q) + o), d = (e, f) => (a.p[f * 3] - a.p[e * 3]) ** 2 + (a.p[f * 3 + 1] - a.p[e * 3 + 1]) ** 2 + (a.p[f * 3 + 2] - a.p[e * 3 + 2]) ** 2; if (Math.max(d(x, y), d(y, z), d(z, x)) > (k === 'carPlast' ? 0.0036 : 0.0009)) a.i.push(x, y, z); }
+      const J = g.index?.array, nb = J ? J.length : A.position.count; for (let i = 0; i < nb; i += 3) { const [x, y, z] = [0, 1, 2].map(q => (J ? J[i + q] : i + q) + o), d = (e, f) => (a.p[f * 3] - a.p[e * 3]) ** 2 + (a.p[f * 3 + 1] - a.p[e * 3 + 1]) ** 2 + (a.p[f * 3 + 2] - a.p[e * 3 + 2]) ** 2; if (Math.max(d(x, y), d(y, z), d(z, x)) > (k === 'carPlast' ? 0.0036 : 0.0009) * fin) a.i.push(x, y, z); }
     });
     this.I = Object.entries(G).map(([n, a]) => { const g = new THREE.BufferGeometry(); for (const [k, t, w] of [['position', a.p, 3], ['normal', a.n, 3], ['uv', a.u, 2], ['color', a.c, 3], ['lp', a.p, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(t, w)); g.setIndex(a.i); let mt; r.traverse(m => { if (!mt && m.isMesh && m.material.name === n) mt = m.material; }); const q = new THREE.InstancedMesh(g, mt || this.fond(r), L.length); q.count = 0; q.boundingSphere = this.S ||= new THREE.Sphere(); q.castShadow = n === 'carPaint'; q.receiveShadow = n !== 'lamps'; if (n === 'carGlass') q.renderOrder = 5; q.name = 'lointain_' + nom; game.scene.add(q); return q; });
   }
   fond(r) { let m; r.traverse(q => { if (!m && q.isMesh && /^car(Rub|Int|Paint)$/.test(q.material.name)) m = q.material; }); return m; }
   maj(dt) {
     if ((this.t -= dt) > 0) return; this.t = 0.12; const c = this.game.cam.position, B = this.B ||= new THREE.Box3(); let n = 0; B.makeEmpty();
-    for (const v of this.L) { const d = (v.x - c.x) ** 2 + (v.z - c.z) ** 2, r = v.m.root, o = v.seat || v.on || v.lights || v.gyro || Object.values(v.an).some(a => Array.isArray(a) && a !== v.an.hbk && a[0] > 0.01) || H2(v.vx, v.vz) > 0.02 || d < this.p2 * (r.visible ? 1.12 : 1); r.visible = !!o; if (o || d > 62500) continue; r.updateMatrixWorld(true); for (const m of this.I) m.setMatrixAt(n, r.matrixWorld); B.expandByPoint(r.position); n++; }
-    if (n) { B.getBoundingSphere(this.S); this.S.radius += 3.2; } for (const m of this.I) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
+    for (const v of this.L) { const d = (v.x - c.x) ** 2 + (v.z - c.z) ** 2, r = v.m.root, o = v.seat || v.on || v.lights || v.gyro || Object.values(v.an).some(a => Array.isArray(a) && a !== v.an.hbk && a[0] > 0.01) || H2(v.vx, v.vz) > 0.02 || d < this.p2 * (r.visible ? 1.12 : 1); r.visible = !!o; if (o || d > 62500 || d > 900 && this.cacher?.(v)) continue; r.updateMatrixWorld(true); for (const m of this.I) m.setMatrixAt(n, r.matrixWorld); B.expandByPoint(r.position); n++; }
+    if (n) { B.getBoundingSphere(this.S); this.S.radius += 3.2; } if (this.ombre) { const p = n && this.S.center.distanceTo(c) - this.S.radius < 34; for (const m of this.I) if (m.material.name === 'carPaint') m.castShadow = p; } for (const m of this.I) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
   }
 }
 
@@ -144,4 +144,4 @@ class Helico extends medic(Truck) {
   tow() { const a = this.game.hop?.volant(this); if (a) return a[1](); if (this.auPlein()) return this.plein(); this.game.eco.move(-Math.min(25, Math.max(0, this.game.eco.room())), 'Kérosène livré'); this.tank.v = this.tank.cap * 0.4; this.game.toast('Kérosène livré sur place.'); }
 }
 
-export { Ambulance, Campus, Helico, Lointain, Smur, corps };
+export { Ambulance, Campus, Helico, Lointain, Smur, corps, medic };

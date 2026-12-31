@@ -32,6 +32,8 @@ https://magikalus26.github.io/sablerive-rp/
 | `waterTreatmentPlant.js` | Station d’épuration : bassins, filtration, pompes, laboratoire, salle de contrôle, boues et rejet à la rivière |
 | `hospital.js` | Hôpital : 4 blocs, urgences, 16 chambres, nurserie, blocs opératoires, cafétéria, garage A1 à A8, héliport, interventions |
 | `medicalFleet.js` | Ambulances (3 tailles), voitures SAMU, fourgon pharmacie, voiturettes de campus, hélicoptère pilotable |
+| `fireStation.js` | Caserne de pompiers : remise P1 à P8, tour de manœuvre, centre d’alerte, vie sur 2 niveaux, mât, interventions incendie |
+| `fireFleet.js` | Camions de pompiers (4 tailles, échelle pivotante, canon à eau) et voitures de pompiers (3 tailles) |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |

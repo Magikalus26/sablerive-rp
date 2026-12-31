@@ -208,4 +208,4 @@ class Hopital {
   carte(g, X, Y2, s, u, W, H) { const L = [[this.pad.x, this.pad.z, '#e9f2fb', 'H', '#1f5fa8']], m = this.S.mi; if (m) L.push([m.et === 1 ? m.x : CX + 34, m.et === 1 ? m.z : CZ + 12, '#ff5a46', '+', '#fff']); const h = this.heli; if (!h.seat && H2(h.x - this.pad.x, h.z - this.pad.z) > 14) L.push([h.x, h.z, '#f2c417', 'H', '#2a2216']); for (const [x, z, f, t, k] of L) { const a = X(x), b = Y2(z), r = u * 0.8; if (a < -u || a > W + u || b < -u || b > H + u) continue; g.fillStyle = '#07131b'; g.beginPath(); g.arc(a, b, r + 2, 0, 7); g.fill(); g.fillStyle = f; g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); g.fillStyle = k; g.font = `800 ${Math.round(r * 1.5)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, a, b + 1); } }
 }
 
-export { Hopital, solHopital };
+export { Ascenseur, Hopital, Portes, led, mur, serie, siege, solHopital, vitre };
