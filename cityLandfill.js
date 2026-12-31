@@ -243,4 +243,4 @@ class Decharge {
     if ((this.t -= dt) > 0) { this.at = (this.at || 0) + dt; return; } const e = 0.12 + (this.at || 0); this.t = 0.12; this.at = 0; if (loin > 260) return; for (const m of this.lot) m.visible = loin < 190; for (const p of this.P) p.o.visible = p.r > 0 && loin < 190; this.ram.visible = loin < 190; const B = this.ctx.dedansBox, [x, z] = toZone(this.Z, g.player.pos.x, g.player.pos.z); this.guerite = !g.veh && x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 ? 1 : 0; const [a, b] = toZone(this.Z, c.x, c.z); if (H2(a - PB.x, b - PB.z) < 70 || this.ctx.pont.src) this.peser(Math.min(0.2, e));
   }
 }
-export { BENNES, Decharge, jetable, masse, solDecharge, tri };
+export { BENNES, Decharge, grillage, jetable, masse, solDecharge, tri };

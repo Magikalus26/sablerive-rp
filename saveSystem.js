@@ -1,4 +1,4 @@
-export const SAVE_VERSION = 7, SAVE_KEY = 'sablerive_rp_save_v1';
+export const SAVE_VERSION = 8, SAVE_KEY = 'sablerive_rp_save_v1';
 const JEU = 'sablerive-rp', SECOURS = SAVE_KEY + '_secours', ANCIENNE = 'sablerive-1', J = 1440, MAX = 4e6;
 
 const SECTIONS = {
@@ -12,11 +12,12 @@ const SECTIONS = {
   proprete: { om: 'object' },
   decharge: { dech: 'object' },
   recyclage: { rec: 'object' },
-  incineration: { inc: 'object' }
+  incineration: { inc: 'object' },
+  centrale: { cen: 'object' }
 };
 const DEFAUTS = {
   temps: () => ({ t: 480 }), economie: () => ({ money: 150, job: 'aucune', fuelDue: {}, log: [], done: 0 }), personnage: () => ({}),
-  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), recyclage: () => ({ rec: {} }), incineration: () => ({ inc: {} }), autres: () => ({})
+  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), recyclage: () => ({ rec: {} }), incineration: () => ({ inc: {} }), centrale: () => ({ cen: {} }), autres: () => ({})
 };
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v), deux = v => String(v).padStart(2, '0');
 const type = (v, t) => t === 'any' ? v !== undefined : t === 'array' ? Array.isArray(v) : t === 'object' ? objet(v) : t === 'number' ? Number.isFinite(v) : typeof v === t;
@@ -33,7 +34,10 @@ export function versEtat(d) {
   s.immo = { ...d.immobilier, t: d.temps.t }; return s;
 }
 
-const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }), 5: d => ({ ...d, saveVersion: 6, recyclage: { rec: {} } }), 6: d => ({ ...d, saveVersion: 7, incineration: { inc: {} } }) };
+const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }), 5: d => ({ ...d, saveVersion: 6, recyclage: { rec: {} } }), 6: d => ({ ...d, saveVersion: 7, incineration: { inc: {} } }), 7: d => ({ ...d, saveVersion: 8, centrale: { cen: {} } }) };
+function reseau(e) {
+  const o = objet(e) ? { ...e } : {}; for (const [k, m] of [['b', 10], ['ep', 1e9], ['ev', 1e9], ['g', 1e9], ['m', 1e6]]) if (Number.isFinite(o[k])) o[k] = Math.round(Math.max(0, Math.min(m, o[k])) * 100) / 100; else delete o[k]; for (const k of ['t1', 't2']) o[k] = o[k] ? 1 : 0; if (o.li !== undefined) o.li = o.li ? 1 : 0; if (!/^(T[123]|D[12])$/.test(o.al || '')) o.al = null; return o;
+}
 function four(e) {
   const o = objet(e) ? { ...e } : {}; for (const [k, m] of [['f', 60000], ['h', 8400], ['T', 1000], ['c', 8000], ['t', 1e9], ['e', 1e6], ['ep', 1e9], ['ev', 1e9], ['g', 1e9]]) if (Number.isFinite(o[k])) o[k] = Math.round(Math.max(0, Math.min(m, o[k])) * 100) / 100; else delete o[k]; o.on = o.on ? 1 : 0; o.a = o.a ? 1 : 0; return o;
 }
@@ -54,7 +58,7 @@ export function migrateSave(data) {
   let d = data, v = Number.isInteger(d.saveVersion) ? d.saveVersion : 0; while (v < SAVE_VERSION) { d = MIGRATIONS[v](d); v++; }
   d = { ...d, saveVersion: SAVE_VERSION }; for (const n in DEFAUTS) d[n] = { ...DEFAUTS[n](), ...(objet(d[n]) ? d[n] : {}) };
   if (!type(d.temps.t, 'number') || d.temps.t < 0) d.temps.t = 480; Object.assign(d.temps, instant(d.temps.t));
-  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); d.recyclage.rec = usine(d.recyclage.rec); d.incineration.inc = four(d.incineration.inc); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
+  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); d.recyclage.rec = usine(d.recyclage.rec); d.incineration.inc = four(d.incineration.inc); d.centrale.cen = reseau(d.centrale.cen); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
   return d;
 }
 export function verifier(txt) {
