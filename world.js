@@ -138,7 +138,7 @@ const extension = {
     { id: 'decharge', nom: 'Décharge municipale', bati: 1, trous: [[1188, 55, 1383, 168]], fosses: [[1342, 73.5, 1372, 115.5, -3.4]], acces: 'a-dec', p: [[2080, 802], [2112, 776], [2396, 776], [2396, 957], [2176, 957], [2136, 914], [2094, 912]] },
     { id: 'entrepot-om', nom: 'Entrepôt camions poubelle', bati: 1, trous: [[1186.7, 188.2, 1283.5, 233.4]], acces: 'a-ent', p: [[2074, 990], [2236, 990], [2236, 1068], [2074, 1068]] },
     { id: 'recyclage', nom: 'Usine de recyclage', bati: 1, trous: [[1291.9, 187.6, 1381.5, 233.7]], fosses: [[1344.2, 207.6, 1362.2, 225.9, -2.4]], acces: 'a-rec', p: [[2248, 990], [2396, 990], [2396, 1068], [2248, 1068]] },
-    { id: 'incineration', nom: 'Usine d’incinération', acces: 'a-inc', p: [[2078, 1102], [2396, 1102], [2396, 1262], [2078, 1262]] }
+    { id: 'incineration', nom: 'Usine d’incinération', bati: 1, trous: [[1190.8, 256.1, 1343.2, 350.9]], fosses: [[1278, 290.3, 1316, 313.1, -7]], acces: 'a-inc', p: [[2078, 1102], [2396, 1102], [2396, 1262], [2078, 1262]] }
   ]
 };
 extension.m = ([x, y, ...r]) => [extension.monde[0] + (x - extension.origine[0]) * extension.echelle, extension.monde[1] + (y - extension.origine[1]) * extension.echelle, ...r];
@@ -242,6 +242,7 @@ const worldConfig = {
     { id: 'proprete', type: 'proprete', pos: [1235.1, 210.35], rot: 180, size: [98, 47], bati: [-26, 34, -22.5, -5.5], acces: -27.4, portee: 62, name: 'Entrepôt camions poubelle' },
     { id: 'decharge', type: 'decharge', pos: [1314, 111.5], rot: 0, size: [133, 107], bati: [-20.8, -16.2, 18.5, 23.5], acces: -3, portee: 90, icone: [0, -6], name: 'Décharge municipale' },
     { id: 'recyclage', type: 'recyclage', pos: [1336.7, 210.35], rot: 180, size: [89, 47], bati: [-22, 26, -22.6, -2.6], acces: 1.2, portee: 58, name: 'Usine de recyclage' },
+    { id: 'incineration', type: 'incineration', pos: [1285, 303.5], rot: 180, size: [152, 95], bati: [-30, 42.2, -22, 8], acces: 22.56, portee: 78, name: 'Usine d’incinération' },
     { id: 'vidage', type: 'vidage', pos: [1311, 146.6], rot: 0, size: [24, 24], bati: [-10.5, 10.5, -10.8, -9.8], acces: 0, name: 'Zone de vidage' }
   ]
 };
@@ -404,8 +405,8 @@ function carMats() {
 }
 const macroTex = () => U$1.uMacro.value;
 
-const NOCAST = new Set(['reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'extA', 'parcelle', 'riviere', 'mcA', 'mcU', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
-const NEUTRAL = new Set(['reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'mcA', 'mcU', 'mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
+const NOCAST = new Set(['inA', 'inS', 'reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'extA', 'parcelle', 'riviere', 'mcA', 'mcU', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
+const NEUTRAL = new Set(['inA', 'inS', 'reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'mcA', 'mcU', 'mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
 const C$3 = new THREE.Color(), v = new THREE.Vector3(), n3 = new THREE.Matrix3(), E = new THREE.Euler(), Q$2 = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
 const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), Q$2.setFromEuler(E.set(rx, ry, rz)), ONE);
@@ -521,6 +522,7 @@ GL.C = [[[0.57, 0.84], [0.44, 1], [0.13, 1], [0, 0.86], [0, 0.14], [0.13, 0], [0
 GL.Q = [...GL.O, [[0.34, 0.26], [0.62, -0.06]]];
 GL[8] = [[[0.15, 0.54], [0.02, 0.66], [0.02, 0.88], [0.15, 1], [0.43, 1], [0.56, 0.88], [0.56, 0.66], [0.43, 0.54], [0.15, 0.54], [0, 0.4], [0, 0.13], [0.14, 0], [0.44, 0], [0.58, 0.13], [0.58, 0.4], [0.43, 0.54]]];
 GL[0] = [[[0.14, 0], [0, 0.14], [0, 0.86], [0.14, 1], [0.42, 1], [0.56, 0.86], [0.56, 0.14], [0.42, 0], [0.14, 0]]];
+GL['’'] = [[[0.14, 1], [0.06, 0.78]]];
 GL['—'] = [[[0, 0.48], [0.62, 0.48]]];
 GL['&'] = [[[0.66, 0], [0.14, 0.66], [0.12, 0.86], [0.24, 1], [0.38, 1], [0.48, 0.86], [0.44, 0.7], [0.08, 0.38], [0, 0.22], [0.08, 0.05], [0.24, 0], [0.42, 0.06], [0.62, 0.38]]];
 GL.B = [[[0.38, 0.52], [0, 0.52], [0, 1], [0.38, 1], [0.53, 0.88], [0.53, 0.64], [0.38, 0.52], [0.43, 0.52], [0.58, 0.38], [0.58, 0.13], [0.43, 0], [0, 0], [0, 0.52]]];
@@ -750,7 +752,7 @@ class Reseau {
     }
   }
   cadre(p) {
-    const g = this.game, dd = g.hyper?.dedans || g.ags?.dedans || g.logi?.dedans || g.mb?.dedans || g.rec?.dedans; for (const [o, s, m] of this.lod || []) o.visible = H2$1(s.center.x - p.x, s.center.z - p.z) - s.radius < (dd ? Math.min(m, 110) : m);
+    const g = this.game, dd = g.hyper?.dedans || g.ags?.dedans || g.logi?.dedans || g.mb?.dedans || g.rec?.dedans || g.inc?.dedans; for (const [o, s, m] of this.lod || []) o.visible = H2$1(s.center.x - p.x, s.center.z - p.z) - s.radius < (dd ? Math.min(m, 110) : m);
     for (const c of g.ctxs) { const d = H2$1(c.zone.x - p.x, c.zone.z - p.z) - c.zone.r; c.root.visible = d < (dd ? 120 : 340) && !(g.btq?.dedans ? c.lot.id !== 'mode' && c.lot.id !== 'custom' : c.cl); g.paysage?.loin(c, d > (c.lg ? 60 : 66)); }
     for (const t of g.fleet) { const d = t === g.veh ? 0 : H2$1(t.x - p.x, t.z - p.z); if (d < 190 && !t.util && !t.chariot && !t.moto && t.m.root && t.m.body.parent === t.m.root) { g.paysage?.auto(t, d > (t.lg ? 46 : 52)); if (t.si) { t.si.visible = true; continue; } } else if (t.si) { t.si.visible = false; continue; } t.m.body.visible = d < 190; }
   }
@@ -1707,6 +1709,7 @@ const POI = {
   superette: ['Supérette', '#1fa06d', g => { g.lineWidth = 3.4; g.beginPath(); g.moveTo(-17, -12); g.lineTo(-11, -12); g.lineTo(-6, 6); g.lineTo(11, 6); g.stroke(); g.beginPath(); g.moveTo(-9, -8); g.lineTo(16, -8); g.lineTo(11, 3); g.lineTo(-6, 3); g.fill(); for (const x of [-4, 9]) { g.beginPath(); g.arc(x, 12, 3.4, 0, 7); g.fill(); } }],
   proprete: ['Camions poubelle', '#2c7a4b', g => { g.fillRect(-17, -9, 21, 16); g.beginPath(); g.moveTo(6, -5); g.lineTo(13, -5); g.lineTo(17, 1); g.lineTo(17, 7); g.lineTo(6, 7); g.fill(); for (const x of [-10, 10]) { g.beginPath(); g.arc(x, 10, 4.4, 0, 7); g.fill(); } }, g => { for (const x of [-12, -6.5, -1]) g.fillRect(x - 1, -6, 2, 10); }],
   decharge: ['Décharge', '#a3591c', g => { g.beginPath(); g.moveTo(-17, 12); g.lineTo(-9, -3); g.lineTo(-3, -9); g.lineTo(4, -4); g.lineTo(17, 12); g.fill(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(9, -15); g.lineTo(9, -7); g.moveTo(5, -10); g.lineTo(9, -6); g.lineTo(13, -10); g.stroke(); }],
+  incineration: ['Incinération', '#b3401c', g => { g.beginPath(); g.moveTo(0, -17); g.bezierCurveTo(3, -9, 13, -5, 12, 5); g.bezierCurveTo(11, 14, -11, 14, -12, 5); g.bezierCurveTo(-13, -1, -7, -3, -5, -9); g.bezierCurveTo(-3, -6, -1, -10, 0, -17); g.fill(); }],
   recyclage: ['Recyclage', '#2f8a5b', g => { g.lineWidth = 5; for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * Math.PI * 2 / 3); g.beginPath(); g.moveTo(-8, -13); g.lineTo(3, -13); g.lineTo(8, -5); g.stroke(); g.beginPath(); g.moveTo(13, -6); g.lineTo(10, 3); g.lineTo(3, -3); g.fill(); g.restore(); } }],
   vidage: ['Zone de vidage', '#8a6a3c', g => { g.lineWidth = 4; g.beginPath(); g.moveTo(0, -15); g.lineTo(0, 1); g.moveTo(-7, -5); g.lineTo(0, 2); g.lineTo(7, -5); g.stroke(); g.beginPath(); g.moveTo(-17, 13); g.lineTo(-8, 6); g.lineTo(8, 6); g.lineTo(17, 13); g.fill(); }]
 };
@@ -1962,7 +1965,7 @@ class Gps {
     g2om(this.game, g, X, Y, s, u, W, H); const m$1 = u + 5, put = [], O = this.L.map(L => { const du = !!L.l && !!this.du?.has(cle(L.l)), but = L === this.but || this.et.k === 'depot' && L === (this.et.L || this.depot), x = X(L.p[0]), y = Y(L.p[1]), hors = x < m$1 || x > W - m$1 || y < m$1 || y > H - m$1; if (!hors) put.push([x, y]); return { L, du, but, x, y, hors, o: but ? 2 : du ? 1 : 0 }; }).sort((a, b) => a.o - b.o);
     if (pl) for (const [n, a, b, w] of this.zone ? E.noms().map(e => [...e, 1]) : plan.noms) { const [x, z] = w ? [a, b] : m([a, b]); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = u * 0.8; g.strokeStyle = C.noir; g.font = `700 ${u * 2.3}px ${FONT}`; g.strokeText(n, X(x), Y(z)); text(g, n, X(x), Y(z), u * 2.3, '#f4f7f8', 700); }
     for (const { L, du, but, o, hors, ...q } of O) {
-      if (pl && !L.libre && !o && !/^(agence|tatoueur|bar|entrepot|meubles|materiaux|proprete|decharge|recyclage)$/.test(L.l.type)) continue;
+      if (pl && !L.libre && !o && !/^(agence|tatoueur|bar|entrepot|meubles|materiaux|proprete|decharge|recyclage|incineration)$/.test(L.l.type)) continue;
       let { x, y } = q; if (hors && !o) { const e = Math.max(m$1 - x, x - W + m$1, m$1 - y, y - H + m$1); if (e > u * 2.2 && (!noms || L.num || !POI[L.l.type])) continue; } if (hors) { x = clamp$1(x, m$1, W - m$1); y = clamp$1(y, m$1, H - m$1); const y0 = y, sens = y > H / 2 ? -1 : 1; for (let i = 1; i < 6 && put.some(q => Math.abs(q[0] - x) < u * 2.2 && Math.abs(q[1] - y) < u * 2.2); i++) y = clamp$1(y0 + sens * i * u * 1.1, m$1, H - m$1); put.push([x, y]); }
       if (but && (L.num || du)) { const f = 0.5 + 0.5 * Math.sin(this.T * 4.2); g.fillStyle = `rgba(39,195,255,${0.34 - 0.22 * f})`; g.beginPath(); g.arc(x, y, u * (1.45 + 0.55 * f), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = u * 0.16; g.beginPath(); g.roundRect(x - u - 1, y - u - 1, 2 * u + 2, 2 * u + 2, u * 0.34); g.stroke(); }
       const b = this.badge(L.num ? String(L.num) : POI[L.l.type] ? L.l.type : (L.l.name || '?')[0], u, du); g.drawImage(b, Math.round(x - b.width / 2), Math.round(y - b.height / 2)); if (L.num) this.game.immo?.maisons(g, x, y, u, L.l.id); if (noms && !hors && !L.num) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = C.noir; g.font = `700 27px ${FONT}`; const n = POI[L.l.type]?.[0] || L.l.name; const yn = y < u + 40 ? y + u + 18 : y - u - 18, xn = clamp$1(x, g.measureText(n).width / 2 + 8, W - g.measureText(n).width / 2 - 8); g.strokeText(n, xn, yn); text(g, n, xn, yn, 27, '#f4f7f8', 700); }
