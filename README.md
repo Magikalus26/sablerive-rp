@@ -26,6 +26,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `extensionRoads.js` | Extension est : prolongement de la N10, Rivière de la Sablerive, ponts, ronds-points, routes et parcelles nivelées |
 | `garbageDepot.js` | Entrepôt des camions poubelle, 8 camions CP1 à CP8, métier d’éboueur, zone de vidage |
 | `cityLandfill.js` | Décharge municipale : pont-bascule, guérite, quais et 8 bennes, fosse, tas, mini-chargeur, tri et tonnages |
+| `recyclingPlant.js` | Usine de recyclage : quais, tapis de tri, presse à balles, bureau de supervision, vente et livraison des balles |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |

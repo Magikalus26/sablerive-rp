@@ -1,4 +1,4 @@
-export const SAVE_VERSION = 5, SAVE_KEY = 'sablerive_rp_save_v1';
+export const SAVE_VERSION = 6, SAVE_KEY = 'sablerive_rp_save_v1';
 const JEU = 'sablerive-rp', SECOURS = SAVE_KEY + '_secours', ANCIENNE = 'sablerive-1', J = 1440, MAX = 4e6;
 
 const SECTIONS = {
@@ -10,11 +10,12 @@ const SECTIONS = {
   mobilier: { mb: 'object' },
   construction: { cons: 'object' },
   proprete: { om: 'object' },
-  decharge: { dech: 'object' }
+  decharge: { dech: 'object' },
+  recyclage: { rec: 'object' }
 };
 const DEFAUTS = {
   temps: () => ({ t: 480 }), economie: () => ({ money: 150, job: 'aucune', fuelDue: {}, log: [], done: 0 }), personnage: () => ({}),
-  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), autres: () => ({})
+  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), recyclage: () => ({ rec: {} }), autres: () => ({})
 };
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v), deux = v => String(v).padStart(2, '0');
 const type = (v, t) => t === 'any' ? v !== undefined : t === 'array' ? Array.isArray(v) : t === 'object' ? objet(v) : t === 'number' ? Number.isFinite(v) : typeof v === t;
@@ -31,7 +32,11 @@ export function versEtat(d) {
   s.immo = { ...d.immobilier, t: d.temps.t }; return s;
 }
 
-const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }) };
+const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }), 5: d => ({ ...d, saveVersion: 6, recyclage: { rec: {} } }) };
+function usine(e) {
+  const o = objet(e) ? { ...e } : {}, n = (v, m) => Number.isFinite(v) ? Math.round(Math.max(0, Math.min(m, v)) * 100) / 100 : 0; for (const [k, L, m] of [['q', 'cpmr', 16000], ['j', 'cpm', 100], ['t', 'cpm', 1e9], ['b', 'cpm', 1e6]]) if (objet(o[k])) o[k] = Object.fromEntries([...L].map(c => [c, n(o[k][c], m)])); else delete o[k];
+  for (const k of ['g', 'v']) if (o[k] !== undefined) o[k] = n(o[k], 1e9); if (!/^[cpm]$/.test(o.c || '')) o.c = null; if (!/^(entrepot|semi)$/.test(o.d || '')) delete o.d; o.a = o.a ? 1 : 0; return o;
+}
 function bennes(e) {
   const o = objet(e) ? { ...e } : {}, n = (v, m = 1e9) => Number.isFinite(v) ? Math.max(0, Math.min(m, v)) : 0; o.t = n(o.t); o.n = n(o.n); o.g = n(o.g); if (Array.isArray(o.b) && o.b.length === 8) o.b = o.b.map(v => Math.round(n(v, 100) * 100) / 100); else delete o.b; if (o.f !== undefined) o.f = n(o.f, 100); if (!objet(o.eng) || !['x', 'y', 'z', 'yaw', 'fuel'].every(k => Number.isFinite(o.eng[k]))) delete o.eng;
   o.p = Array.isArray(o.p) ? o.p.filter(p => objet(p) && typeof p.n === 'string' && Number.isFinite(p.k)).slice(0, 4) : []; return o;
@@ -45,7 +50,7 @@ export function migrateSave(data) {
   let d = data, v = Number.isInteger(d.saveVersion) ? d.saveVersion : 0; while (v < SAVE_VERSION) { d = MIGRATIONS[v](d); v++; }
   d = { ...d, saveVersion: SAVE_VERSION }; for (const n in DEFAUTS) d[n] = { ...DEFAUTS[n](), ...(objet(d[n]) ? d[n] : {}) };
   if (!type(d.temps.t, 'number') || d.temps.t < 0) d.temps.t = 480; Object.assign(d.temps, instant(d.temps.t));
-  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
+  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); d.recyclage.rec = usine(d.recyclage.rec); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
   return d;
 }
 export function verifier(txt) {
