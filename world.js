@@ -248,6 +248,7 @@ const worldConfig = {
     { id: 'hopital', type: 'hopital', pos: [1287.4, -161], rot: 0, size: [184, 152], bati: [-86, 90, -46, 24], acces: -6.7, portee: 125, name: 'Hôpital de Sablerive' },
     { id: 'caserne', type: 'caserne', pos: [1288, -24], rot: 180, size: [184, 74], bati: [-51, 41, -17, 5], acces: 56, portee: 110, name: 'Caserne de pompiers' },
     { id: 'veterinaire', type: 'veterinaire', pos: [1078, 98], rot: 0, size: [112, 72], bati: [-30, 14, -19, 3], acces: 1.8, portee: 85, name: 'Clinique vétérinaire' },
+    { id: 'pawn', type: 'pawn', pos: [104, 78], rot: 90, size: [26, 28], bati: [-10, 10, -12.5, 0.5], emprise: [-14, 15, -13, 13], avant: [], acces: 8.5, portee: 46, name: 'Pawn Shop' },
     { id: 'vidage', type: 'vidage', pos: [1311, 146.6], rot: 0, size: [24, 24], bati: [-10.5, 10.5, -10.8, -9.8], acces: 0, name: 'Zone de vidage' }
   ]
 };
@@ -410,8 +411,8 @@ function carMats() {
 }
 const macroTex = () => U$1.uMacro.value;
 
-const NOCAST = new Set(['veA', 'veS', 'caA', 'caS', 'pfA', 'hoA', 'hoS', 'epA', 'epS', 'ceA', 'ceS', 'inA', 'inS', 'reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'extA', 'parcelle', 'riviere', 'mcA', 'mcU', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
-const NEUTRAL = new Set(['veA', 'veS', 'caA', 'caS', 'pfA', 'hoA', 'hoS', 'epA', 'epS', 'ceA', 'ceS', 'inA', 'inS', 'reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'mcA', 'mcU', 'mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
+const NOCAST = new Set(['pwA', 'pwS', 'pwV', 'veA', 'veS', 'caA', 'caS', 'pfA', 'hoA', 'hoS', 'epA', 'epS', 'ceA', 'ceS', 'inA', 'inS', 'reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'extA', 'parcelle', 'riviere', 'mcA', 'mcU', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
+const NEUTRAL = new Set(['pwA', 'pwS', 'pwV', 'veA', 'veS', 'caA', 'caS', 'pfA', 'hoA', 'hoS', 'epA', 'epS', 'ceA', 'ceS', 'inA', 'inS', 'reA', 'reS', 'deA', 'deS', 'omA', 'omS', 'mcA', 'mcU', 'mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
 const C$3 = new THREE.Color(), v = new THREE.Vector3(), n3 = new THREE.Matrix3(), E = new THREE.Euler(), Q$2 = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
 const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), Q$2.setFromEuler(E.set(rx, ry, rz)), ONE);
@@ -528,7 +529,7 @@ GL.Q = [...GL.O, [[0.34, 0.26], [0.62, -0.06]]];
 GL[8] = [[[0.15, 0.54], [0.02, 0.66], [0.02, 0.88], [0.15, 1], [0.43, 1], [0.56, 0.88], [0.56, 0.66], [0.43, 0.54], [0.15, 0.54], [0, 0.4], [0, 0.13], [0.14, 0], [0.44, 0], [0.58, 0.13], [0.58, 0.4], [0.43, 0.54]]];
 GL[0] = [[[0.14, 0], [0, 0.14], [0, 0.86], [0.14, 1], [0.42, 1], [0.56, 0.86], [0.56, 0.14], [0.42, 0], [0.14, 0]]];
 GL['’'] = [[[0.14, 1], [0.06, 0.78]]];
-GL['—'] = [[[0, 0.48], [0.62, 0.48]]];
+GL.W ||= GL.M.map(l => l.map(([x, y]) => [x, 1 - y])); GL['—'] = [[[0, 0.48], [0.62, 0.48]]];
 GL['&'] = [[[0.66, 0], [0.14, 0.66], [0.12, 0.86], [0.24, 1], [0.38, 1], [0.48, 0.86], [0.44, 0.7], [0.08, 0.38], [0, 0.22], [0.08, 0.05], [0.24, 0], [0.42, 0.06], [0.62, 0.38]]];
 GL.B = [[[0.38, 0.52], [0, 0.52], [0, 1], [0.38, 1], [0.53, 0.88], [0.53, 0.64], [0.38, 0.52], [0.43, 0.52], [0.58, 0.38], [0.58, 0.13], [0.43, 0], [0, 0], [0, 0.52]]];
 GL['È'] = [...GL.E, [[0.18, 1.36], [0.36, 1.22]]];
@@ -1714,6 +1715,7 @@ const POI = {
   superette: ['Supérette', '#1fa06d', g => { g.lineWidth = 3.4; g.beginPath(); g.moveTo(-17, -12); g.lineTo(-11, -12); g.lineTo(-6, 6); g.lineTo(11, 6); g.stroke(); g.beginPath(); g.moveTo(-9, -8); g.lineTo(16, -8); g.lineTo(11, 3); g.lineTo(-6, 3); g.fill(); for (const x of [-4, 9]) { g.beginPath(); g.arc(x, 12, 3.4, 0, 7); g.fill(); } }],
   proprete: ['Camions poubelle', '#2c7a4b', g => { g.fillRect(-17, -9, 21, 16); g.beginPath(); g.moveTo(6, -5); g.lineTo(13, -5); g.lineTo(17, 1); g.lineTo(17, 7); g.lineTo(6, 7); g.fill(); for (const x of [-10, 10]) { g.beginPath(); g.arc(x, 10, 4.4, 0, 7); g.fill(); } }, g => { for (const x of [-12, -6.5, -1]) g.fillRect(x - 1, -6, 2, 10); }],
   decharge: ['Décharge', '#a3591c', g => { g.beginPath(); g.moveTo(-17, 12); g.lineTo(-9, -3); g.lineTo(-3, -9); g.lineTo(4, -4); g.lineTo(17, 12); g.fill(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(9, -15); g.lineTo(9, -7); g.moveTo(5, -10); g.lineTo(9, -6); g.lineTo(13, -10); g.stroke(); }],
+  pawn: ['Pawn Shop', '#b8862b', g => { g.fillStyle = '#fff'; for (const [x, y] of [[-8, -5], [8, -5], [0, 9]]) { g.beginPath(); g.arc(x, y, 6.6, 0, 7); g.fill(); } }],
   veterinaire: ['Vétérinaire', '#4f7f63', g => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, 7, 9, 7.5, 0, 0, 7); g.fill(); for (const [x, y] of [[-12, -2], [-5, -10], [5, -10], [12, -2]]) { g.beginPath(); g.ellipse(x, y, 3.8, 5, x * 0.04, 0, 7); g.fill(); } }],
   caserne: ['Pompiers', '#d8401a', g => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(1, -17); g.bezierCurveTo(15, -4, 14, 15, 0, 15); g.bezierCurveTo(-13, 15, -13, 1, -6, -6); g.quadraticCurveTo(-4, 1, 0, 0); g.quadraticCurveTo(-3, -9, 1, -17); g.fill(); }],
   hopital: ['Hôpital', '#c8321f', g => { g.lineWidth = 5; g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#fff'; g.beginPath(); [[-15, 2], [-7, 2], [-3, -11], [3, 11], [7, 2], [15, 2]].forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); }],

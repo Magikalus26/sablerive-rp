@@ -45,6 +45,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <link rel="modulepreload" href="fireFleet.js">
 <link rel="modulepreload" href="fireStation.js">
 <link rel="modulepreload" href="vetClinic.js">
+<link rel="modulepreload" href="pawnShop.js">
 <link rel="modulepreload" href="saveSystem.js">
 <link rel="modulepreload" href="main.js">
 </head>
@@ -189,6 +190,14 @@ body.cart #k-tl,body.cart #k-tr,body.cart #k-warn,body.cart #k-hb{display:none}.
 @media(min-width:900px) and (min-height:561px){#ch-n{grid-template-columns:repeat(8,1fr)}}
 </style>
 <section id="ch" aria-label="Construction de la maison"><div id="ch-z"></div><div id="ch-p"></div><header><button id="ch-x" aria-label="Quitter la construction">✕</button><div><b id="ch-t"></b><span id="ch-h" role="status"></span></div><button id="ch-u" aria-label="Annuler la dernière action"><svg viewBox="0 0 30 30"><path d="M5 11h13a7 7 0 0 1 0 14h-6M10 5l-6 6 6 6"/></svg></button></header><div id="ch-b"><div id="ch-o"></div><div id="ch-f"></div><nav id="ch-n"></nav></div></section>
+<style>
+#paw{position:absolute;inset:0;z-index:38;display:none;align-items:flex-end;justify-content:center;padding:calc(10px + var(--t)) calc(10px + var(--r)) calc(10px + var(--b)) calc(10px + var(--l));touch-action:none}#paw.on{display:flex}.play.paw #use,.play.paw #alt,.play.paw #pli,.play.paw #tel,.play.paw #bag,.play.paw #rot,.play.paw #joy,.play.paw #ret{visibility:hidden!important}
+#paw>div{width:min(100%,600px);padding:14px 16px 16px;border-radius:22px;background:rgba(28,21,15,.95);color:#fff3dc;box-shadow:0 6px 28px rgba(0,0,0,.45)}#paw header{display:flex;align-items:center;gap:10px}#paw-n{flex:1;min-width:0;font-size:22px;line-height:1.12}#paw #paw-x{width:52px;min-width:52px;min-height:52px;padding:0;border-radius:26px;background:#46382a;font-size:20px}
+#paw p{font-size:17px;font-weight:600}#paw-e{color:#e3cfa8}#paw-l{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 2px;font-size:18px;font-weight:600}#paw-v{font-size:34px;color:#ffc24a}#paw-m{min-height:24px;margin-bottom:10px;font-style:italic}
+#paw-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}#paw button{min-height:58px;padding:6px 12px;border-radius:16px;background:#5a4632;color:#fff6e4;font-size:18px;line-height:1.12;touch-action:none}#paw button small{display:block;font-size:14px;opacity:.85}#paw #paw-ok{background:#2f7a52}#paw #paw-ga{background:#8a5f1c}#paw #paw-no{background:#a5381f}#paw button:active{filter:brightness(1.2)}#paw button:disabled{opacity:.45}
+@media(orientation:landscape) and (max-height:500px){#paw-b{grid-template-columns:repeat(4,1fr)}#paw>div{width:min(100%,720px);padding:10px 14px 12px}#paw-l{margin:0}}
+</style>
+<section id="paw" role="dialog" aria-modal="true" aria-labelledby="paw-n"><div><header><b id="paw-n"></b><button id="paw-x" aria-label="Refuser et fermer">✕</button></header><p id="paw-e"></p><div id="paw-l"><span>Prix proposé</span><b id="paw-v"></b></div><p id="paw-m" role="status"></p><div id="paw-b"><button id="paw-ok">Vendre</button><button id="paw-ng">Négocier</button><button id="paw-ga">Mettre en gage</button><button id="paw-no">Refuser</button></div></div></section>
 <div id="toast" role="status"></div>
 <style>
 #part{font-size:17px!important}#sv-menu{min-height:52px;padding:0 24px;border-radius:26px;background:rgba(42,28,16,.62);color:#fff6e4;font-size:18px}
@@ -206,7 +215,7 @@ h1{font-size:clamp(58px,17vmin,112px);line-height:.92;font-weight:700;letter-spa
 #go span{position:relative}#go .b{display:none}.ready #go .b{display:inline}.ready #go .a{display:none}
 #err{color:#ffd9c0}#menu #ver{font-size:15px;opacity:.75}
 </style>
-<main id="menu"><h1>Sablerive</h1><p>Un village au bord de la piste. Une station, une mairie, une supérette, un hypermarché, un dépôt de livraison, un magasin de meubles, un magasin de matériaux, une agence immobilière, un entrepôt de camions poubelle, une décharge municipale, une usine de recyclage, une usine d’incinération, une centrale électrique, une station d’épuration, un hôpital avec héliport, une caserne de pompiers, une clinique vétérinaire, cinq maisons, quinze terrains où construire et 150 € en poche.</p><button id="go" disabled><i id="bar"></i><span class="a">Chargement</span><span class="b">Entrer dans le village</span></button><button id="sv-menu">Sauvegarde</button><p id="part"></p><p id="ver">Version GitHub du 31 décembre, 16 h 30</p><p id="err"></p></main>
+<main id="menu"><h1>Sablerive</h1><p>Un village au bord de la piste. Une station, une mairie, une supérette, un hypermarché, un dépôt de livraison, un magasin de meubles, un magasin de matériaux, une agence immobilière, un Pawn Shop, un entrepôt de camions poubelle, une décharge municipale, une usine de recyclage, une usine d’incinération, une centrale électrique, une station d’épuration, un hôpital avec héliport, une caserne de pompiers, une clinique vétérinaire, cinq maisons, quinze terrains où construire et 150 € en poche.</p><button id="go" disabled><i id="bar"></i><span class="a">Chargement</span><span class="b">Entrer dans le village</span></button><button id="sv-menu">Sauvegarde</button><p id="part"></p><p id="ver">Version GitHub du 31 décembre, 16 h 57</p><p id="err"></p></main>
 <div id="sauve" role="dialog" aria-modal="true" aria-labelledby="sv-t"><section><header><h2 id="sv-t">Sauvegarde</h2><button id="sv-x" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18"/></svg></button></header><p id="sv-d"></p>
 <div id="sv-g"><button id="sv-ok">Sauvegarder maintenant</button><button id="sv-ex">Exporter la sauvegarde</button><button id="sv-im">Importer une sauvegarde</button><button id="sv-n">Nouvelle partie</button></div>
 <div id="sv-c"><p id="sv-q"></p><button id="sv-non">Annuler</button><button id="sv-oui">Oui, continuer</button></div><p id="sv-m" role="status"></p><input id="sv-f" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></section></div>
