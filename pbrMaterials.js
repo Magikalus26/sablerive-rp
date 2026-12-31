@@ -28,10 +28,10 @@ let ANISO = 4; const SOLS = new Set(['sand', 'asphalt', 'concrete', 'pave', 'flo
 const texture = (d, nom, { srgb, rg } = {}) => { const t = new THREE.DataTexture(d, N, N, rg ? THREE.RGFormat : THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = SOLS.has(nom) ? ANISO : 1; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.name = nom; t.needsUpdate = true; return t; };
 
 function fabriquer(nom, [fn, relief, o = {}]) {
-  const A = o.sansCouleur ? null : new Uint8Array(NN * 4), B = new Uint8Array(NN * 4), H = new Float32Array(NN), v = [0, 0, 0, 0, 1, 0], R = o.rug === undefined ? new Uint8Array(NN * (o.metal ? 4 : 2)) : null, S = o.metal ? 4 : 2;
+  const A = o.sansCouleur ? null : new Uint8Array(NN * 4), B = o.sansRelief ? null : new Uint8Array(NN * 4), H = new Float32Array(NN), v = [0, 0, 0, 0, 1, 0], R = o.rug === undefined ? new Uint8Array(NN * (o.metal ? 4 : 2)) : null, S = o.metal ? 4 : 2;
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { fn(v, i, x, y); const j = i * 4; if (A) { A[j] = borne(v[0]) * 255; A[j + 1] = borne(v[1]) * 255; A[j + 2] = borne(v[2]) * 255; A[j + 3] = 255; } H[i] = v[3]; if (R) { R[i * S] = 255; R[i * S + 1] = borne(v[4]) * 255; if (o.metal) { R[i * S + 2] = borne(v[5]) * 255; R[i * S + 3] = 255; } } }
-  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { const g = x - 1 & K, d = x + 1 & K, h = (y - 1 & K) * N, b = (y + 1 & K) * N, l = y * N, dx = (H[l + g] - H[l + d]) * relief, dy = (H[h + x] - H[b + x]) * relief, q = 127.5 / Math.hypot(dx, dy, 1), j = i * 4; B[j] = 127.5 + dx * q; B[j + 1] = 127.5 + dy * q; B[j + 2] = 127.5 + q; B[j + 3] = 255; }
-  return { map: A && texture(A, nom, { srgb: true }), normalMap: texture(B, nom), roughnessMap: R && texture(R, nom, { rg: !o.metal }), metalnessMap: null, rug: o.rug ?? 1, met: o.met ?? 0, metal: !!o.metal };
+  if (B) for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { const g = x - 1 & K, d = x + 1 & K, h = (y - 1 & K) * N, b = (y + 1 & K) * N, l = y * N, dx = (H[l + g] - H[l + d]) * relief, dy = (H[h + x] - H[b + x]) * relief, q = 127.5 / Math.hypot(dx, dy, 1), j = i * 4; B[j] = 127.5 + dx * q; B[j + 1] = 127.5 + dy * q; B[j + 2] = 127.5 + q; B[j + 3] = 255; }
+  return { map: A && texture(A, nom, { srgb: true }), normalMap: B && texture(B, nom), roughnessMap: R && texture(R, nom, { rg: !o.metal }), metalnessMap: null, rug: o.rug ?? 1, met: o.met ?? 0, metal: !!o.metal };
 }
 
 const CACHE = {};
@@ -75,6 +75,30 @@ async function creerTextures(avance, aniso = 4) {
   }, noms = Object.keys(RECETTES);
   for (let i = 0; i < noms.length; i++) { CACHE[noms[i]] = fabriquer(noms[i], RECETTES[noms[i]]); avance?.((i + 1) / noms.length); await new Promise(r => setTimeout(r, 0)); }
   const m = new Uint8Array(NN * 4); for (let i = 0; i < NN; i++) { m[i * 4] = A[i] * 255; m[i * 4 + 1] = B[i] * 255; m[i * 4 + 2] = V[i] * 255; m[i * 4 + 3] = C[i] * 255; } CACHE.macro = texture(m, 'macro'); U.uMacro.value = CACHE.macro; return CACHE;
+}
+
+const FINITIONS = {
+  brique: ch => { const { B, C, W, D } = ch; return [(o, i, x, y) => {
+    const r = y >> 5, X = x + (r & 1) * 64 & K, b = X >> 7, u = X & 127, v = y & 31, q = Math.min(u, 127 - u, (v + 0.5) * 1.05, (31.5 - v) * 1.05) + (C[i] - 0.5) * 2.4 + (W[i] - 0.5) * 0.8, j = 1 - ss(1.8, 4.4, q), t = ((r * 37 + b * 101) % 17) / 17, n = 0.9 + (t - 0.5) * 0.24 + (B[i] - 0.5) * 0.2 + (W[i] - 0.5) * 0.09, f = ch.gris ? [0.56, 0.555, 0.545] : [0.66 + t * 0.06, 0.29 + t * 0.05, 0.2 + t * 0.03];
+    o[0] = mix(f[0] * n, 0.78, j); o[1] = mix(f[1] * n, 0.74, j); o[2] = mix(f[2] * n, 0.67, j); o[3] = -j * 3 + B[i] * 0.5 + D[i] * 0.35 + W[i] * 0.12 + t * 0.3;
+  }, 1.5, { rug: 0.9 }]; },
+  briqueG: ch => { ch.gris = 1; const r = FINITIONS.brique(ch); r[2].relief = 'brique'; return r; },
+  pierre: ch => { const { B, C, W, D, A } = ch, g = cellules(6, 71, B, 0.35); return [(o, i) => {
+    const j = 1 - ss(0.035, 0.085, g.e[i] + (C[i] - 0.5) * 0.03), t = g.id[i], n = 0.82 + (t - 0.5) * 0.3 + (B[i] - 0.5) * 0.22 + (D[i] - 0.5) * 0.12 + (W[i] - 0.5) * 0.05; o[0] = mix((0.74 + t * 0.06) * n, 0.7, j); o[1] = mix((0.655 + t * 0.02) * n, 0.645, j); o[2] = mix((0.535 - t * 0.03) * n, 0.56, j); o[3] = -j * 4 + ss(0.05, 0.3, g.e[i]) * 2.2 + B[i] * 1.1 + C[i] * 0.4 + A[i] * 0.3;
+  }, 1.6, { rug: 0.92 }]; },
+  lames: ch => { const { V, C, W, B } = ch; return [(o, i, x, y) => {
+    const l = y / 102.4 | 0, u = y - l * 102.4, j = 1 - ss(1.2, 5, Math.min(u, 102.4 - u)), z = V[((x + l * 97 & K) * N + (y + l * 61 & K))], t = ((l * 7) % 5) / 5, a = 1 - ss(0.4, 1.8, Math.abs(((x + l * 211 & K)) - 256)); const k = 0.66 + z * 0.26 + t * 0.1 - j * 0.4 - a * 0.3 + (W[i] - 0.5) * 0.04; o[0] = 0.96 * k; o[1] = 0.9 * k; o[2] = 0.82 * k; o[3] = z * 0.8 + (u / 102.4) * 5 - j * 3 - a * 1.5 + C[i] * 0.15 + B[i] * 0.2;
+  }, 1.4, { rug: 0.76 }]; },
+  ardoise: ch => { const { B, C, W, V } = ch; return [(o, i, x, y) => {
+    const r = y / 64 | 0, X = x + (r & 1) * 42.67 + 512, c = (X % 512) / 85.34 | 0, u = (X % 512) - c * 85.34, v = y - r * 64, j = 1 - ss(0.6, 2.6, Math.min(u, 85.34 - u)), b = 1 - ss(0, 5, v), t = ((r * 29 + c * 53) % 13) / 13, k = 0.74 + (t - 0.5) * 0.24 + (V[i] - 0.5) * 0.14 + (B[i] - 0.5) * 0.1 - j * 0.4 - b * 0.32; o[0] = 0.96 * k; o[1] = 0.98 * k; o[2] = k; o[3] = (64 - v) / 64 * 5 - j * 2.4 - b * 2 + C[i] * 0.5 + W[i] * 0.1 + t * 0.6;
+  }, 1.3, { rug: 0.66 }]; },
+  zinc: ch => { const { B, C, D, V } = ch; return [(o, i, x, y) => { const u = Math.abs((x & 255) - 128), j = ss(115, 121, u), l = 1 - ss(0.5, 2.5, Math.abs(y - 256 - ((x >> 8) & 1) * 128)); o[3] = j * 6 - l * 1.2 + B[i] * 0.5 + D[i] * 0.05; o[4] = 0.42 + (V[i] - 0.5) * 0.14 + (B[i] - 0.5) * 0.18 + (C[i] - 0.5) * 0.06; }, 1.1, { sansCouleur: 1 }]; },
+  graviers: ch => { const { B, C, W } = ch, g = cellules(26, 83, C, 0.4); return [(o, i) => { const t = g.id[i], h = ss(0.02, 0.42, g.e[i]), n = 0.5 + h * 0.42 + (t - 0.5) * 0.3 + (W[i] - 0.5) * 0.08; o[0] = (0.84 + t * 0.06) * n; o[1] = 0.81 * n; o[2] = (0.76 - t * 0.05) * n; o[3] = h * 4.2 + t * 1.4 + B[i] * 0.4; }, 1.3, { rug: 0.93 }]; },
+  feuilles: ch => { const { B, C, W } = ch, g = cellules(30, 91, C, 0.8); return [(o, i) => { const t = g.id[i], h = ss(0.02, 0.38, g.e[i]), n = 0.28 + h * 0.52 + (t - 0.5) * 0.28 + (B[i] - 0.5) * 0.34 + (W[i] - 0.5) * 0.06; o[0] = (0.5 + t * 0.2) * n; o[1] = (0.74 + t * 0.08) * n; o[2] = 0.3 * n; o[3] = h * 6 + t * 5 + B[i] * 3; }, 1.1, { rug: 0.86 }]; }
+};
+function finition(nom) {
+  if (CACHE[nom]) return CACHE[nom]; const m = CACHE.macro.image.data, ch = {}; ['A', 'B', 'V', 'C'].forEach((k, j) => { const F = ch[k] = new Float32Array(NN); for (let i = 0; i < NN; i++) F[i] = m[i * 4 + j] / 255; }); const r = alea(9); ch.W = new Float32Array(NN).map(r); ch.D = new Float32Array(NN); for (let i = 0; i < NN; i++) ch.D[i] = (ch.W[i] + ch.W[i & ~1] + ch.C[i]) / 3;
+  const R = FINITIONS[nom](ch), o = R[2]; if (o.relief) o.sansRelief = 1; const s = fabriquer(nom, R); if (o.relief) s.normalMap = finition(o.relief).normalMap; return CACHE[nom] = s;
 }
 
 const vide = new THREE.DataTexture(new Uint8Array([176, 160, 0, 255]), 1, 1, THREE.RGBAFormat); vide.needsUpdate = true;
@@ -162,4 +186,4 @@ function champDuSol(RS) {
   const t = new THREE.DataTexture(P, M, M, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.name = 'champ'; t.needsUpdate = true; U.uChamp.value = t; U.uCadre.value.set(G.x, G.z, 1 / L, 1 / H); return t;
 }
 
-export { CACHE, U, champDuSol, creerTextures, patiner, pbr };
+export { CACHE, U, champDuSol, creerTextures, finition, patiner, pbr };

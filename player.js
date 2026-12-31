@@ -489,7 +489,7 @@ class PlayerFPS {
     }
   }
   floor() {
-    let y = this.game.height(this.pos.x, this.pos.z, this.pos.y), k = this.game.reseau.k; const lim = this.pos.y + STEP;
+    let y = this.game.height(this.pos.x, this.pos.z, this.pos.y), k = this.game.reseau.k; const lim = this.pos.y + STEP, b = this.game.chantiers?.fond(this.pos.x, this.pos.z); if (b < 0) y = b;
     this.near((z, x, w) => { for (const c of z.col) if (c.on && c.y1 <= lim && c.y1 > y && x > c.x0 - 0.06 && x < c.x1 + 0.06 && w > c.z0 - 0.06 && w < c.z1 + 0.06) { y = c.y1; k = 'dur'; } });
     this.kind = k; return y;
   }

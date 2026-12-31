@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { U as U$3, champDuSol, creerTextures, patiner, pbr } from './pbrMaterials.js';
+import { U as U$3, champDuSol, creerTextures, finition, patiner, pbr } from './pbrMaterials.js';
 
 const O$1 = [415, 1120], K$1 = 0.4;
 const m = ([x, y, ...r]) => [(x - O$1[0]) * K$1, (y - O$1[1]) * K$1, ...r];
@@ -44,6 +44,7 @@ const plan = {
     { id: 'p5', nom: 'Grand parking', ...ACC, c: 1, p: [[600, 1711], [616, 1680], [628, 1640], [634, 1590]] },
     { id: 'p6', nom: 'Grand parking', ...ACC, p: [[448, 1417], [470, 1445]] },
     { id: 'salon', nom: 'Allée du Grand Concessionnaire', ...ACC, h: 4.5, p: [[830, 2015], [690, 2015]] },
+    { id: 'materiaux', nom: 'Allée des Matériaux', ...ACC, h: 4, p: [[1305, 588], [1305, 620]] },
     { id: 'meubles', nom: 'Allée des Meubles', ...ACC, h: 4.5, p: [[830, 2015], [868, 2015]] },
     { id: 'ent-n', nom: 'Entrée poids lourds', ...ACC, h: 4.2, p: [[936, 317.5], [1006, 317.5]] },
     { id: 'ent-s', nom: 'Entrée du personnel', ...ACC, p: [[1070, 588], [1070, 548]] },
@@ -69,7 +70,8 @@ const plan = {
     { nom: 'Parking client et livraisons', z: [[597.75, 1831.25], [705, 1831.25], [705, 2026.25], [597.75, 2026.25]], r: [[671.5, 1857.75, 671.5, 1993.76], [629, 1857.75, 629, 1993.76]], pmr: [0, 4], sans: [700, 1931.5, 712, 1989], mats: [34, 68, 102], lampe: [160.548, 366, 1.5708, 1.1, 0], neuf: 1 },
     { nom: 'Parking voitures', z: [[1025, 476.25], [1185, 476.25], [1185, 553.75], [1025, 553.75]], r: [[1036, 478.5, 1174, 478.5, 1], [1050, 521, 1160, 521]], pmr: [0, 3], neuf: 1 },
     { nom: 'Parking camions', z: [[995, 275], [1277.5, 275], [1277.5, 510], [1198.75, 510], [1198.75, 360], [995, 360]], r: [], icone: [1256, 400], lampe: [340, -207.95, 3.14159265, 1.1, 0.16], sans: [[1015, 352, 1200, 368], [1192, 355, 1206, 482]], neuf: 1 },
-    { nom: 'Parking Meubles & Maison', z: [[868, 1965], [965, 1965], [965, 2125], [868, 2125]], r: [[881, 1970, 881, 2000, -1], [881, 2034, 881, 2116, -1], [926, 1988, 926, 2102]], pmr: [2, 3], neuf: 1 }
+    { nom: 'Parking Meubles & Maison', z: [[868, 1965], [965, 1965], [965, 2125], [868, 2125]], r: [[881, 1970, 881, 2000, -1], [881, 2034, 881, 2116, -1], [926, 1988, 926, 2102]], pmr: [2, 3], neuf: 1 },
+    { nom: 'Parking Matériaux & Construction', z: [[1243, 616], [1364, 616], [1364, 668], [1243, 668]], r: [[1249, 619, 1288, 619, 1], [1322, 619, 1359, 619, 1], [1249, 665, 1288, 665, -1], [1322, 665, 1359, 665, -1]], pmr: [2, 2], sans: [1286, 660, 1324, 676], neuf: 1 }
   ],
   parc: { dans: [860, 1400], centre: [862, 1382], ovale: [98, 72], allees: [[[770, 1345], [741, 1318], [720, 1306]], [[765, 1395], [735, 1420], [700, 1432]], [[800, 1438], [778, 1470], [770, 1490]], [[868, 1453], [874, 1492]], [[942, 1420], [985, 1462]], [[955, 1360], [975, 1340]], [[862, 1310], [862, 1262], [858, 1240]], [[862, 1311], [865, 1366]], [[878, 1410], [874, 1453]]], jeu: [872, 1388, -72] },
   place: { dans: [740, 1185], centre: [740, 1183] },
@@ -174,7 +176,8 @@ const worldConfig = {
     { id: 'tatoueur', type: 'tatoueur', pos: [143, -15.1], rot: 0, size: [20, 17], bati: [-5.5, 5.5, -8.1, -0.1], emprise: [-6.8, 6.8, -8.5, 8.5], acces: 3.7, name: 'Salon de tatouage' },
     { id: 'bar', type: 'bar', pos: [181.2, 14.5], rot: -90, size: [29, 17], bati: [-13.7, 0.8, -8.5, 3.4], emprise: [-9, 9, -14.6, 14.6], acces: -6.35, name: 'Bar Le Désert' },
     { id: 'entrepot', type: 'entrepot', pos: [277, -283], rot: 0, size: [126, 120], bati: [-37, 37, -21, 21], emprise: [-45, 69, -56, 60], acces: -20, portee: 64, name: 'Grand Entrepôt Logistique' },
-    { id: 'meubles', type: 'meubles', pos: [248, 368], rot: -90, size: [72, 56], bati: [-32, 32, -22, 22], emprise: [-70, 24, -36, 36], neuf: [-74, 24, -36, 36], acces: -10, portee: 64, name: 'Meubles & Maison' }
+    { id: 'meubles', type: 'meubles', pos: [248, 368], rot: -90, size: [72, 56], bati: [-32, 32, -22, 22], emprise: [-70, 24, -36, 36], neuf: [-74, 24, -36, 36], acces: -10, portee: 64, name: 'Meubles & Maison' },
+    { id: 'materiaux', type: 'materiaux', pos: [356, -167], rot: 180, size: [62, 30], bati: [-12, 12, -8, 8], emprise: [-28, 32, -35.4, 12], avant: [[349.75, 350.75, -206.75, -206.25, 1], [361.25, 362.25, -206.75, -206.25, 1], [-63.25, -63, -200, -199.75, 1], [330.75, 380.25, -206.25, -180.5, 0]], acces: 0, portee: 40, name: 'Matériaux & Construction' }
   ]
 };
 
@@ -252,7 +255,7 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
   'vec2 eg = smoothstep( vec2( 0.0 ), vec2( 0.09 ), shadowCoord.xy ) * smoothstep( vec2( 0.0 ), vec2( 0.09 ), 1.0 - shadowCoord.xy );\n#ifdef INTERIEUR\n return shadow * eg.x * eg.y;\n#else\n return mix( 1.0, shadow, shadowIntensity * eg.x * eg.y );\n#endif'
 );
 
-const TILE = { sand: 4, asphalt: 3.6, bitume: 3.6, concrete: 2.4, pave: 2.4, stucco: 2.6, plaster: 2, wood: 0.9, metal: 1.8, steel: 1, corr: 1, tole: 1.5, cire: 2.4, clay: 1, floor: 2.4, rock: 2, carPlast: 0.3, carRub: 0.3, carInt: 0.26, carSeat: 0.2, carAlloy: 0.5 };
+const TILE = { sand: 4, asphalt: 3.6, bitume: 3.6, concrete: 2.4, pave: 2.4, stucco: 2.6, plaster: 2, wood: 0.9, metal: 1.8, steel: 1, corr: 1, tole: 1.5, cire: 2.4, clay: 1, floor: 2.4, rock: 2, carPlast: 0.3, carRub: 0.3, carInt: 0.26, carSeat: 0.2, carAlloy: 0.5, c_brique: 1.04, c_briqueG: 1.04, c_pierre: 2.4, c_lames: 0.9, c_ardoise: 1.5, c_zinc: 1, c_graviers: 0.9, c_feuilles: 1.1 };
 const U$1 = U$3, store = {};
 let T$2, env, env2;
 
@@ -307,6 +310,7 @@ function setEnv(e, strong) {
 const lit = (o, k = 1) => { const m = new THREE.MeshStandardMaterial(o); m.envMap = env; m.envMapIntensity = k; return m; };
 const weathered = (m, d, mode) => weather(m, d, mode);
 const addMat = (n, m, k = 1, e = env2 || env) => { m.name = n; m.userData.b = n; if (m.isMeshStandardMaterial) { m.envMap = e; m.envMapIntensity = k; } return store[n] = m; };
+const finir = (n, d = 0.5) => { const k = 'c_' + n; if (!store[k]) { finition(n); addMat(k, weathered(pbr(n), d), ENV, env); } return k; };
 const CAB = { uSunL: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 1 } };
 const LP = s => { s.uniforms.uMacro = U$1.uMacro; Object.assign(s.uniforms, CAB); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 lp; varying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = lp;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL; uniform sampler2D uMacro; uniform vec3 uSunL; uniform float uSunK;'); };
 function carMats() {
@@ -335,8 +339,8 @@ function carMats() {
 }
 const macroTex = () => U$1.uMacro.value;
 
-const NOCAST = new Set(['mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
-const NEUTRAL = new Set(['mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
+const NOCAST = new Set(['mcA', 'mcU', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
+const NEUTRAL = new Set(['mcA', 'mcU', 'mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
 const C$3 = new THREE.Color(), v = new THREE.Vector3(), n3 = new THREE.Matrix3(), E = new THREE.Euler(), Q$2 = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
 const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), Q$2.setFromEuler(E.set(rx, ry, rz)), ONE);
@@ -456,6 +460,7 @@ GL['—'] = [[[0, 0.48], [0.62, 0.48]]];
 GL['&'] = [[[0.66, 0], [0.14, 0.66], [0.12, 0.86], [0.24, 1], [0.38, 1], [0.48, 0.86], [0.44, 0.7], [0.08, 0.38], [0, 0.22], [0.08, 0.05], [0.24, 0], [0.42, 0.06], [0.62, 0.38]]];
 GL.B = [[[0.38, 0.52], [0, 0.52], [0, 1], [0.38, 1], [0.53, 0.88], [0.53, 0.64], [0.38, 0.52], [0.43, 0.52], [0.58, 0.38], [0.58, 0.13], [0.43, 0], [0, 0], [0, 0.52]]];
 GL['È'] = [...GL.E, [[0.18, 1.36], [0.36, 1.22]]];
+GL.X = [[[0, 0], [0.6, 1]], [[0, 1], [0.6, 0]]];
 GL['Ô'] = [...GL.O, [[0.13, 1.18], [0.29, 1.33], [0.45, 1.18]]];
 GL['É'] = [...GL.E, [[0.2, 1.22], [0.38, 1.36]]];
 function letters(k, mat, str, x, y, z, size, depth, c, th = 0.17) {
@@ -588,7 +593,7 @@ class Reseau {
     cv.width = cv.height = 1; this.bp = []; for (const poly of this.PK) { const P = D$1(poly); P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = H2$1(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 1.2), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l; for (let j = 0; j < n; j++) { const f = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], c = f((j + 0.5) / n), q = f(j / n), r = f((j + 1) / n); if ([q, c, r].some(e => this.cl(e[0] + nx * 0.4, e[1] + nz * 0.4))) continue; if (this.pk.some(p => { if (!p.sans) return; return (Array.isArray(p.sans[0]) ? p.sans : [p.sans]).some(([a0, b0, a1, b1]) => { const u = m([a0, b0]), v = m([a1, b1]); return c[0] > u[0] && c[0] < v[0] && c[1] > u[1] && c[1] < v[1]; }); })) continue; this.bp.push([q, r]); } }); } for (const [q, r] of this.bp) { const l = H2$1(r[0] - q[0], r[1] - q[1]); for (let s = 0; s <= l; s += 0.12) { const x = q[0] + (r[0] - q[0]) * s / l, z = q[1] + (r[1] - q[1]) * s / l; G.d[Math.floor((x - G.x) / G.c) + Math.floor((z - G.z) / G.c) * G.w] = 5; } } this.dehors = [this.id.n10, this.id['nord-ext'], this.id['sud-ext']];
   }
   cl(x, z) { const G = this.g, a = Math.floor((x - G.x) / G.c), b = Math.floor((z - G.z) / G.c); if (a >= 0 && b >= 0 && a < G.w && b < G.h) return G.d[a + b * G.w]; for (const r of this.dehors) { const p = r.proj(x, z, r.h); if (p && p.d < r.h) return 1; } return 0; }
-  libre(x, z, r) { for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]]) if (this.cl(x + a, z + b)) return false; return !this.ponts.some(p => { const q = p.proj(x, z, 9 + r); return q && q.d < 8 + r && p.haut(q.t) > 0; }); }
+  libre(x, z, r, V) { for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]]) { const v = V?.find(v => x + a >= v[0] && x + a < v[1] && z + b >= v[2] && z + b < v[3]); if (v ? v[4] : this.cl(x + a, z + b)) return false; } return !this.ponts.some(p => { const q = p.proj(x, z, 9 + r); return q && q.d < 8 + r && p.haut(q.t) > 0; }); }
   sol(x, z, y, terre) {
     const c = this.cl(x, z); let h = c ? [0, Y, YT, YH, YA, 0.14][c] : terre, k = c && c !== 3 ? 'dur' : 'sable'; for (const r of this.ponts) { const p = r.proj(x, z, 6); if (!p || p.d > r.h + 0.35) continue; const e = r.haut(p.t); if (e <= 0 || y < e - 1.2) continue; h = Math.max(h, e + Y); k = 'dur'; } this.k = k; return h;
   }
@@ -867,7 +872,7 @@ function buildEnvironment(game) {
   g.add(...k.meshes());
 
   const zone = { id: 'monde', x: 0, z: 0, rot: 0, cos: 1, sin: 0, acts: [], col: k.col, r: 1e9 }, dum = new THREE.Object3D();
-  const PL = cfg.lots.filter(l => l.emprise).map(l => { const t = lotTransform(l), [a, b, c, d] = l.emprise; return { x0: t.x + a, x1: t.x + b, z0: t.z + c, z1: t.z + d }; }), pris = (x, z) => PL.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1), lots = cfg.lots.filter(l => !l.size).map(l => lotTransform(l)), NF = cfg.lots.filter(l => l.neuf).map(l => { const t = lotTransform(l), [a, b, c, d] = l.neuf; return { x0: t.x + a, x1: t.x + b, z0: t.z + c, z1: t.z + d }; }), neuf = (x, z) => NF.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1), free = (x, z, m) => (neuf(x, z) || RS.libre(x, z, 0.8 + m * 0.5)) && VD.every(b => gap(b, x, z) > 0) && (m < 1 || gap(VI, x, z) > 0 || r() < 0.35) && EX.every(b => gap(b, x, z) > m) && loin(x, z) > 1.5 + m && lots.every(t => Math.abs(x - t.x) > cfg.grid.w / 2 + m || Math.abs(z - t.z) > cfg.grid.d / 2 + m);
+  const PL = cfg.lots.filter(l => l.emprise).map(l => { const t = lotTransform(l), [a, b, c, d] = l.emprise; return { x0: t.x + a, x1: t.x + b, z0: t.z + c, z1: t.z + d }; }), pris = (x, z) => PL.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1), lots = cfg.lots.filter(l => !l.size).map(l => lotTransform(l)), NF = cfg.lots.filter(l => l.neuf).map(l => { const t = lotTransform(l), [a, b, c, d] = l.neuf; return { x0: t.x + a, x1: t.x + b, z0: t.z + c, z1: t.z + d }; }), AV = cfg.lots.flatMap(l => l.avant || []), neuf = (x, z) => NF.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1), free = (x, z, m) => (neuf(x, z) || RS.libre(x, z, 0.8 + m * 0.5, AV)) && VD.every(b => gap(b, x, z) > 0) && (m < 1 || gap(VI, x, z) > 0 || r() < 0.35) && EX.every(b => gap(b, x, z) > m) && loin(x, z) > 1.5 + m && lots.every(t => Math.abs(x - t.x) > cfg.grid.w / 2 + m || Math.abs(z - t.z) > cfg.grid.d / 2 + m);
   const mg = cfg.scatter.margin, spot = m => { for (let i = 0; i < 90; i++) { const x = VI.x0 - mg + r() * (VI.x1 - VI.x0 + mg * 2), z = VI.z0 - mg + r() * (VI.z1 - VI.z0 + mg * 2); if (free(x, z, m)) return [x, z]; } return [VI.x0 - mg, VI.z0 - mg]; };
   const put = (geo, mat, N, place, cast = true, loin = 260, geo2 = null, s = 60) => { const m = new THREE.InstancedMesh(geo, mat, N); for (let i = 0; i < N; i++) { place(dum, i); if (pris(dum.position.x, dum.position.z)) dum.scale.setScalar(0); dum.updateMatrix(); m.setMatrixAt(i, dum.matrix); } m.castShadow = cast; m.receiveShadow = true; m.computeBoundingSphere(); g.add(m); let f = null; if (geo2) { f = new THREE.InstancedMesh(geo2, mat, N); f.name = 'loin'; f.receiveShadow = false; g.add(f); } RS.pres(m, loin, f, s, 4); return m; };
 
@@ -997,6 +1002,9 @@ function door(ctx, o, h) {
     } else if (h.st === 'metal') {
       L.box('metal', X, 0.01, z, lw, lh, 0.055, c, { b: 0.006 }); for (const e of [-1, 1]) { for (const y of [0.12, 1.25]) L.box('metal', X, y, z + e * 0.03, lw - 0.2, y > 1 ? 0.75 : 0.8, 0.012, c, { b: 0.005 }); L.box('steel', X + sg * (lw / 2 - 0.09), 0.92, z + e * 0.035, 0.07, 0.24, 0.014, '#bbb', { b: 0.004 }); }
       L.box('steel', X, 1.03, z - 0.075, lw - 0.16, 0.045, 0.05, '#c9c4ba', { b: 0.012 }); L.cyl('steel', X + sg * (lw / 2 - 0.13), 1.0, z + 0.075, 0.012, 0.012, 0.14, 8, '#ccc', { rz: Math.PI / 2, y: 1.04 }); for (let i = 0; i < 5; i++) L.box('flat', X, 0.22 + i * 0.045, z + 0.038, 0.4, 0.016, 0.006, '#2a2c2d'); for (const q of [0.25, 1.1, lh - 0.3]) L.cyl('steel', sg * 0.01, q, 0.02, 0.014, 0.014, 0.14, 6, '#aaa');
+    } else if (h.st === 'uni') {
+      L.box('laque', X, 0.01, z, lw, lh, 0.052, c, { b: 0.006 }); for (const e of [-1, 1]) { for (let i = 1; i < 5; i++) L.box('flat', X, lh * i / 5, z + e * 0.0262, lw - 0.02, 0.008, 0.002, '#151617'); L.box('glass', X - sg * (lw / 2 - 0.2), 0.32, z + e * 0.0268, 0.11, lh - 0.6, 0.004, '#a9c0c2'); L.cyl('steel', X + sg * (lw / 2 - 0.09), 0.55, z + e * 0.075, 0.014, 0.014, 1.15, 10, '#d5d8d9'); for (const q of [0.62, 1.6]) L.box('steel', X + sg * (lw / 2 - 0.09), q, z + e * 0.05, 0.02, 0.02, 0.05, '#d5d8d9'); }
+      for (const q of [0.25, lh - 0.3]) L.cyl('steel', sg * 0.01, q, 0.015, 0.012, 0.012, 0.12, 6, '#aaa');
     } else {
       L.box('wood', X, 0.01, z, lw, lh, 0.045, c);
       for (const e of [-1, 1]) {
@@ -1637,6 +1645,7 @@ POI.parc = ['Parc', '#3f8a4d', g => { for (const [x, y, r] of [[-7, -3, 9], [7, 
 POI.custom = ['Garage', '#d9601f', g => { g.lineWidth = 6; g.beginPath(); g.moveTo(-13, 13); g.lineTo(3, -3); g.stroke(); g.lineWidth = 5; g.beginPath(); g.arc(8, -8, 8, 0.5, 5.2); g.stroke(); }];
 POI.mode = ['Mode & Chaussures', '#8c3a6a', g => { g.beginPath(); g.moveTo(-7, -14); g.lineTo(-17, -7); g.lineTo(-12, 0); g.lineTo(-8, -3); g.lineTo(-8, 14); g.lineTo(8, 14); g.lineTo(8, -3); g.lineTo(12, 0); g.lineTo(17, -7); g.lineTo(7, -14); g.quadraticCurveTo(0, -8, -7, -14); g.fill(); }];
 POI.entrepot = ['Grand Entrepôt', '#e2661e', g => { g.beginPath(); g.moveTo(-17, 13); g.lineTo(-17, -5); g.lineTo(0, -14); g.lineTo(17, -5); g.lineTo(17, 13); g.fill(); }, g => { g.fillRect(-11, -1, 22, 3); g.fillRect(-11, 5, 9, 8); g.fillRect(1, 5, 10, 8); }];
+POI.materiaux = ['Matériaux & Construction', '#b4552d', g => { for (let r = 0; r < 4; r++) for (let i = -1; i < 3; i++) { const x = -17 + i * 12 + (r & 1) * 6 + 6, a = Math.max(-17, x), b = Math.min(17, x + 10.4); if (b > a) g.fillRect(a, 11 - r * 8, b - a, 6.4); } }];
 POI.meubles = ['Meubles & Maison', '#24453c', g => { g.beginPath(); g.roundRect(-13, -12, 26, 16, 6); g.fill(); g.beginPath(); g.roundRect(-18, -4, 8, 15, 4); g.roundRect(10, -4, 8, 15, 4); g.fill(); g.fillRect(-12, 3, 24, 8); g.fillRect(-14, 11, 4, 5); g.fillRect(10, 11, 4, 5); }, g => { g.fillRect(-10, 1, 20, 2.4); g.fillRect(-1, -9, 2, 10); }];
 POI.bar = ['Bar Le Désert', '#c8641e', g => { g.beginPath(); g.moveTo(-15, -13); g.lineTo(15, -13); g.lineTo(2, 2); g.lineTo(2, 11); g.lineTo(9, 14); g.lineTo(-9, 14); g.lineTo(-2, 11); g.lineTo(-2, 2); g.fill(); }];
 POI.tatoueur = ['Salon de tatouage', '#a5342a', g => { g.save(); g.rotate(0.7); g.fillRect(-4, -17, 8, 18); g.beginPath(); g.moveTo(-4, 3); g.lineTo(4, 3); g.lineTo(0, 17); g.fill(); g.fillRect(-7, -9, 14, 4); g.restore(); }];
@@ -1874,7 +1883,7 @@ class Gps {
     const m$1 = u + 5, put = [], O = this.L.map(L => { const du = !!L.l && !!this.du?.has(cle(L.l)), but = L === this.but || this.et.k === 'depot' && L === (this.et.L || this.depot), x = X(L.p[0]), y = Y(L.p[1]), hors = x < m$1 || x > W - m$1 || y < m$1 || y > H - m$1; if (!hors) put.push([x, y]); return { L, du, but, x, y, hors, o: but ? 2 : du ? 1 : 0 }; }).sort((a, b) => a.o - b.o);
     if (pl) for (const [n, a, b] of plan.noms) { const [x, z] = m([a, b]); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = u * 0.8; g.strokeStyle = C.noir; g.font = `700 ${u * 2.3}px ${FONT}`; g.strokeText(n, X(x), Y(z)); text(g, n, X(x), Y(z), u * 2.3, '#f4f7f8', 700); }
     for (const { L, du, but, o, hors, ...q } of O) {
-      if (pl && !L.libre && !o && !/^(agence|tatoueur|bar|entrepot|meubles)$/.test(L.l.type)) continue;
+      if (pl && !L.libre && !o && !/^(agence|tatoueur|bar|entrepot|meubles|materiaux)$/.test(L.l.type)) continue;
       let { x, y } = q; if (hors && !o) { const e = Math.max(m$1 - x, x - W + m$1, m$1 - y, y - H + m$1); if (e > u * 2.2 && (!noms || L.num || !POI[L.l.type])) continue; } if (hors) { x = clamp$1(x, m$1, W - m$1); y = clamp$1(y, m$1, H - m$1); const y0 = y, sens = y > H / 2 ? -1 : 1; for (let i = 1; i < 6 && put.some(q => Math.abs(q[0] - x) < u * 2.2 && Math.abs(q[1] - y) < u * 2.2); i++) y = clamp$1(y0 + sens * i * u * 1.1, m$1, H - m$1); put.push([x, y]); }
       if (but && (L.num || du)) { const f = 0.5 + 0.5 * Math.sin(this.T * 4.2); g.fillStyle = `rgba(39,195,255,${0.34 - 0.22 * f})`; g.beginPath(); g.arc(x, y, u * (1.45 + 0.55 * f), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = u * 0.16; g.beginPath(); g.roundRect(x - u - 1, y - u - 1, 2 * u + 2, 2 * u + 2, u * 0.34); g.stroke(); }
       const b = this.badge(L.num ? String(L.num) : POI[L.l.type] ? L.l.type : (L.l.name || '?')[0], u, du); g.drawImage(b, Math.round(x - b.width / 2), Math.round(y - b.height / 2)); if (L.num) this.game.immo?.maisons(g, x, y, u, L.l.id); if (noms && !hors && !L.num) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = C.noir; g.font = `700 27px ${FONT}`; const n = POI[L.l.type]?.[0] || L.l.name; const yn = y < u + 40 ? y + u + 18 : y - u - 18, xn = clamp$1(x, g.measureText(n).width / 2 + 8, W - g.measureText(n).width / 2 - 8); g.strokeText(n, xn, yn); text(g, n, xn, yn, 27, '#f4f7f8', 700); }
@@ -2072,4 +2081,4 @@ class InteractionRegistry {
   }
 }
 
-export { Activities, CAB, CARTONS, CV, Coffee, DRINKS, EXTRAS, Economy, FONT, FOOD, G, GROUPES, Gps, H2$2 as H2, HOLD, Hand, Hose, InteractionRegistry, Kit, M, NOMS, NX, NY, NZ, PB, PRODUCTS, SUB, Shopping, Sound, T$1 as T, TAILLES, TANKS, TILE, X0, Y0, Z0, ac, addMat, affiche, aim, armchair, barrel, bin, buildEnvironment, caisseCarton, caisson, carMats, carton, clarte, coffeeTable, computer, crate, desk, door, ecranNav, euro, extincteur, fence, flag, fridge, fuelSystem, furn, gable, gondola, gutter, hip, hitPoint, infotainment, initMaterials, irot, lamp, letters, lit, lotTransform, mailbox, macroTex, mat4, nozzle, officeChair, panel, parapet, parc, phone, planche, plate, poignee, polygones, porte, productGroup, pump, reach, register, relief, rnd, rot, sbox, screen, seg7, setEnv, shape, shell, signaux, slabHit, slot, solve, sunDir, tag, terminal, text, tiroir, tiroirArr, toZone, tyres, vehicle, wallLamp, weathered, win, worldBounds, worldConfig };
+export { Activities, CAB, CARTONS, CV, Coffee, DRINKS, EXTRAS, Economy, FONT, FOOD, G, GROUPES, Gps, H2$2 as H2, HOLD, Hand, Hose, InteractionRegistry, Kit, M, NOMS, NX, NY, NZ, PB, PRODUCTS, SUB, Shopping, Sound, T$1 as T, TAILLES, TANKS, TILE, X0, Y0, Z0, ac, addMat, affiche, aim, armchair, barrel, bin, buildEnvironment, caisseCarton, caisson, carMats, carton, clarte, coffeeTable, computer, crate, desk, door, ecranNav, euro, extincteur, fence, finir, flag, fridge, fuelSystem, furn, gable, gondola, gutter, hip, hitPoint, infotainment, initMaterials, irot, lamp, letters, lit, lotTransform, mailbox, macroTex, mat4, nozzle, officeChair, panel, parapet, parc, phone, planche, plate, poignee, polygones, porte, productGroup, pump, reach, register, relief, rnd, rot, sbox, screen, seg7, setEnv, shape, shell, signaux, slabHit, slot, solve, sunDir, tag, terminal, text, tiroir, tiroirArr, toZone, tyres, vehicle, wallLamp, weathered, win, worldBounds, worldConfig };

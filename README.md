@@ -21,6 +21,8 @@ https://magikalus26.github.io/sablerive-rp/
 | `warehouse.js` | Grand entrepôt, quais, machines, métier logistique |
 | `clothing.js` | Boutique de vêtements, bijoux, pliage, sacs, caisses |
 | `furnitureStore.js` | Magasin Meubles & Maison, 80 meubles en kit, cartons plats, montage, pose et démontage |
+| `houseBuilder.js` | Construction sur les 15 terrains : pièces fusionnées, toits, portes, fenêtres, garage, atelier, piscine, clôtures, allées, éditeur tactile, catalogue des matériaux et permis |
+| `constructionShop.js` | Magasin Matériaux & Construction, bornes d’achat, guichet d’urbanisme de la mairie |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |
