@@ -135,7 +135,7 @@ const extension = {
     { id: 'veterinaire', nom: 'Vétérinaire', acces: 'a-vet', p: [[1804, 775], [1990, 775], [2042, 812], [2042, 896], [2018, 914], [1804, 914]] },
     { id: 'centrale', nom: 'Centrale électrique', acces: 'a-cen', p: [[1772, 948], [2016, 948], [2042, 974], [2042, 1088], [2032, 1120], [2005, 1142], [1905, 1150], [1862, 1154], [1792, 1062], [1772, 1032]] },
     { id: 'epuration', nom: 'Station d’épuration', acces: 'a-epu', p: [[1404, 985], [1490, 985], [1533, 1034], [1592, 1092], [1648, 1156], [1678, 1200], [1658, 1254], [1575, 1258], [1535, 1241], [1496, 1201], [1452, 1136], [1418, 1076]] },
-    { id: 'decharge', nom: 'Décharge municipale', trous: [[1300, 135.6, 1322, 157.6]], acces: 'a-dec', p: [[2080, 802], [2112, 776], [2396, 776], [2396, 957], [2176, 957], [2136, 914], [2094, 912]] },
+    { id: 'decharge', nom: 'Décharge municipale', bati: 1, trous: [[1188, 55, 1383, 168]], fosses: [[1342, 73.5, 1372, 115.5, -3.4]], acces: 'a-dec', p: [[2080, 802], [2112, 776], [2396, 776], [2396, 957], [2176, 957], [2136, 914], [2094, 912]] },
     { id: 'entrepot-om', nom: 'Entrepôt camions poubelle', bati: 1, trous: [[1186.7, 188.2, 1283.5, 233.4]], acces: 'a-ent', p: [[2074, 990], [2236, 990], [2236, 1068], [2074, 1068]] },
     { id: 'recyclage', nom: 'Usine de recyclage', acces: 'a-rec', p: [[2248, 990], [2396, 990], [2396, 1068], [2248, 1068]] },
     { id: 'incineration', nom: 'Usine d’incinération', acces: 'a-inc', p: [[2078, 1102], [2396, 1102], [2396, 1262], [2078, 1262]] }
@@ -240,6 +240,7 @@ const worldConfig = {
     { id: 'meubles', type: 'meubles', pos: [248, 368], rot: -90, size: [72, 56], bati: [-32, 32, -22, 22], emprise: [-70, 24, -36, 36], neuf: [-74, 24, -36, 36], acces: -10, portee: 64, name: 'Meubles & Maison' },
     { id: 'materiaux', type: 'materiaux', pos: [356, -167], rot: 180, size: [62, 30], bati: [-12, 12, -8, 8], emprise: [-28, 32, -35.4, 12], avant: [[349.75, 350.75, -206.75, -206.25, 1], [361.25, 362.25, -206.75, -206.25, 1], [-63.25, -63, -200, -199.75, 1], [330.75, 380.25, -206.25, -180.5, 0]], acces: 0, portee: 40, name: 'Matériaux & Construction' },
     { id: 'proprete', type: 'proprete', pos: [1235.1, 210.35], rot: 180, size: [98, 47], bati: [-26, 34, -22.5, -5.5], acces: -27.4, portee: 62, name: 'Entrepôt camions poubelle' },
+    { id: 'decharge', type: 'decharge', pos: [1314, 111.5], rot: 0, size: [133, 107], bati: [-20.8, -16.2, 18.5, 23.5], acces: -3, portee: 90, icone: [0, -6], name: 'Décharge municipale' },
     { id: 'vidage', type: 'vidage', pos: [1311, 146.6], rot: 0, size: [24, 24], bati: [-10.5, 10.5, -10.8, -9.8], acces: 0, name: 'Zone de vidage' }
   ]
 };
@@ -402,8 +403,8 @@ function carMats() {
 }
 const macroTex = () => U$1.uMacro.value;
 
-const NOCAST = new Set(['omA', 'omS', 'extA', 'parcelle', 'riviere', 'mcA', 'mcU', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
-const NEUTRAL = new Set(['omA', 'omS', 'mcA', 'mcU', 'mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
+const NOCAST = new Set(['deA', 'deS', 'omA', 'omS', 'extA', 'parcelle', 'riviere', 'mcA', 'mcU', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immoGlow', 'encreG', 'barG', 'panneau', 'autGlow', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'paint', 'ao', 'drift', 'atlas', 'atlasGlow', 'rayon', 'rayonGlow', 'asphalt', 'bitume', 'pave', 'sand', 'ceil', 'herbe']), RGBA = new Set(['drift', 'ao', 'paint']);
+const NEUTRAL = new Set(['deA', 'deS', 'omA', 'omS', 'mcA', 'mcU', 'mb0', 'mb1', 'mb2', 'mbS0', 'mbS1', 'entA', 'entG', 'entS', 'immo', 'immoGlow', 'encreA', 'encreG', 'briqueI', 'barA', 'barG', 'billard', 'pierreI', 'autGlow', 'vet', 'vetGlow', 'glass', 'verre', 'vitrine', 'glow', 'atlasGlow', 'rayonGlow', 'gloss', 'ceil', 'miroir']);
 const C$3 = new THREE.Color(), v = new THREE.Vector3(), n3 = new THREE.Matrix3(), E = new THREE.Euler(), Q$2 = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
 const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), Q$2.setFromEuler(E.set(rx, ry, rz)), ONE);
@@ -922,7 +923,7 @@ function buildEnvironment(game) {
   const terre0 = (x, z) => {
     let m = ss(4, 60, gap(VI, x, z)); if (m <= 0) return 0; m *= ss(3, 36, loin(x, z)); if (m <= 0) return 0;
     return m * (2.6 + Math.sin(x * 0.031 + z * 0.017) * 2.6 + Math.sin(x * 0.013 - z * 0.041 + 1.7) * 2.4 + Math.sin(x * 0.083 + Math.sin(z * 0.06) * 2) * 0.6);
-  }, X1 = VI.x1 + 260, ext = game.extension && (RS.ext = new game.extension(game, cfg.extension, RS)), terre = (x, z) => ext && x > ext.F.x ? ext.terre(x, z, terre0(x, z)) : terre0(x, z), height = (x, z, y = 0) => RS.sol(x, z, y, terre(x, z)); game.height = height; game.bounds = cfg.bornes;
+  }, X1 = VI.x1 + 260, ext = game.extension && (RS.ext = new game.extension(game, cfg.extension, RS)), terre = (x, z) => ext && x > ext.F.x ? ext.terre(x, z, terre0(x, z)) : terre0(x, z), height = (x, z, y = 0) => { const q = x > 1180 && game.solD ? game.solD(x, z) : null; if (q !== null && q !== undefined) { RS.k = 'dur'; return q; } return RS.sol(x, z, y, terre(x, z)); }; game.height = height; game.bounds = cfg.bornes;
 
   { const o = 260, X = [VI.x0 - o, VI.x0, VI.x1, VI.x1 + o], Z = [VI.z0 - o, VI.z0, VI.z1, VI.z1 + o], U = (a, b, p) => { const n = Math.max(1, Math.round((b - a) / p)); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); }, tuile = (a, b, c, d, p) => { const A = U(a, b, p), B = U(c, d, p), P = [], UV = [], I = [], w = A.length; for (const z of B) for (const x of A) { P.push(x, terre(x, z), z); UV.push(x / 4, z / 4); } for (let j = 0; j + 1 < B.length; j++) for (let i = 0; i + 1 < w; i++) { const e = j * w + i; I.push(e, e + w, e + 1, e + 1, e + w, e + w + 1); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.length).fill(1), 3)); G.setIndex(I); G.computeVertexNormals(); const q = new THREE.Mesh(G, M('sand')); q.receiveShadow = true; q.name = 'terrain'; g.add(q); RS.voir(q, 440); };
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if (i === 1 && j === 1) { tuile(X[1], X[2], Z[1], Z[2], 60); continue; } const nx = i === 1 ? 3 : 1, nz = j === 1 ? 4 : 1; for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) tuile(X[i] + (X[i + 1] - X[i]) * a / nx, X[i] + (X[i + 1] - X[i]) * (a + 1) / nx, Z[j] + (Z[j + 1] - Z[j]) * b / nz, Z[j] + (Z[j + 1] - Z[j]) * (b + 1) / nz, 6.5); } }
@@ -1704,6 +1705,7 @@ const POI = {
   mairie: ['Mairie', '#3f7fe0', g => { g.beginPath(); g.moveTo(-17, -5); g.lineTo(0, -16); g.lineTo(17, -5); g.fill(); for (const x of [-13, -4.5, 4, 12]) g.fillRect(x - 1.5, -2, 4.5, 13); g.fillRect(-17, 12, 34, 4); }],
   superette: ['Supérette', '#1fa06d', g => { g.lineWidth = 3.4; g.beginPath(); g.moveTo(-17, -12); g.lineTo(-11, -12); g.lineTo(-6, 6); g.lineTo(11, 6); g.stroke(); g.beginPath(); g.moveTo(-9, -8); g.lineTo(16, -8); g.lineTo(11, 3); g.lineTo(-6, 3); g.fill(); for (const x of [-4, 9]) { g.beginPath(); g.arc(x, 12, 3.4, 0, 7); g.fill(); } }],
   proprete: ['Camions poubelle', '#2c7a4b', g => { g.fillRect(-17, -9, 21, 16); g.beginPath(); g.moveTo(6, -5); g.lineTo(13, -5); g.lineTo(17, 1); g.lineTo(17, 7); g.lineTo(6, 7); g.fill(); for (const x of [-10, 10]) { g.beginPath(); g.arc(x, 10, 4.4, 0, 7); g.fill(); } }, g => { for (const x of [-12, -6.5, -1]) g.fillRect(x - 1, -6, 2, 10); }],
+  decharge: ['Décharge', '#a3591c', g => { g.beginPath(); g.moveTo(-17, 12); g.lineTo(-9, -3); g.lineTo(-3, -9); g.lineTo(4, -4); g.lineTo(17, 12); g.fill(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(9, -15); g.lineTo(9, -7); g.moveTo(5, -10); g.lineTo(9, -6); g.lineTo(13, -10); g.stroke(); }],
   vidage: ['Zone de vidage', '#8a6a3c', g => { g.lineWidth = 4; g.beginPath(); g.moveTo(0, -15); g.lineTo(0, 1); g.moveTo(-7, -5); g.lineTo(0, 2); g.lineTo(7, -5); g.stroke(); g.beginPath(); g.moveTo(-17, 13); g.lineTo(-8, 6); g.lineTo(8, 6); g.lineTo(17, 13); g.fill(); }]
 };
 POI.concession = ['Concession', '#4b535b', g => { g.beginPath(); g.moveTo(-17, 7); g.lineTo(-17, -1); g.lineTo(-10, -3); g.quadraticCurveTo(-7, -13, 1, -13); g.quadraticCurveTo(10, -13, 13, -3); g.lineTo(17, 0); g.lineTo(17, 7); g.fill(); for (const x of [-9, 9]) { g.beginPath(); g.arc(x, 8, 5, 0, 7); g.fill(); } }, g => { g.fillRect(-6, -9, 6, 6); g.fillRect(3, -9, 5, 6); for (const x of [-9, 9]) { g.beginPath(); g.arc(x, 8, 2.2, 0, 7); g.fill(); } }];
@@ -1880,7 +1882,7 @@ const C = { sol: '#18222a', lot: '#23313b', bord: '#31434f', acces: '#51636e', b
 const metres = d => (d < 30 ? Math.round(d) : Math.round(d / 5) * 5) + ' m';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
 
-const g2om = (game, ...a) => game.om?.carte(...a);
+const g2om = (game, ...a) => { game.dech?.carte(...a); game.om?.carte(...a); };
 class Gps {
   constructor(game) { this.game = game; this.S = {}; this.T = 0; this.x = this.z = this.a = 0; this.neuf = 1; this.but = null; this.tr = []; this.et = { k: 'libre', n: 0, q: 0 }; this.refaire(); }
 
@@ -1958,7 +1960,7 @@ class Gps {
     g2om(this.game, g, X, Y, s, u, W, H); const m$1 = u + 5, put = [], O = this.L.map(L => { const du = !!L.l && !!this.du?.has(cle(L.l)), but = L === this.but || this.et.k === 'depot' && L === (this.et.L || this.depot), x = X(L.p[0]), y = Y(L.p[1]), hors = x < m$1 || x > W - m$1 || y < m$1 || y > H - m$1; if (!hors) put.push([x, y]); return { L, du, but, x, y, hors, o: but ? 2 : du ? 1 : 0 }; }).sort((a, b) => a.o - b.o);
     if (pl) for (const [n, a, b, w] of this.zone ? E.noms().map(e => [...e, 1]) : plan.noms) { const [x, z] = w ? [a, b] : m([a, b]); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = u * 0.8; g.strokeStyle = C.noir; g.font = `700 ${u * 2.3}px ${FONT}`; g.strokeText(n, X(x), Y(z)); text(g, n, X(x), Y(z), u * 2.3, '#f4f7f8', 700); }
     for (const { L, du, but, o, hors, ...q } of O) {
-      if (pl && !L.libre && !o && !/^(agence|tatoueur|bar|entrepot|meubles|materiaux|proprete)$/.test(L.l.type)) continue;
+      if (pl && !L.libre && !o && !/^(agence|tatoueur|bar|entrepot|meubles|materiaux|proprete|decharge)$/.test(L.l.type)) continue;
       let { x, y } = q; if (hors && !o) { const e = Math.max(m$1 - x, x - W + m$1, m$1 - y, y - H + m$1); if (e > u * 2.2 && (!noms || L.num || !POI[L.l.type])) continue; } if (hors) { x = clamp$1(x, m$1, W - m$1); y = clamp$1(y, m$1, H - m$1); const y0 = y, sens = y > H / 2 ? -1 : 1; for (let i = 1; i < 6 && put.some(q => Math.abs(q[0] - x) < u * 2.2 && Math.abs(q[1] - y) < u * 2.2); i++) y = clamp$1(y0 + sens * i * u * 1.1, m$1, H - m$1); put.push([x, y]); }
       if (but && (L.num || du)) { const f = 0.5 + 0.5 * Math.sin(this.T * 4.2); g.fillStyle = `rgba(39,195,255,${0.34 - 0.22 * f})`; g.beginPath(); g.arc(x, y, u * (1.45 + 0.55 * f), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = u * 0.16; g.beginPath(); g.roundRect(x - u - 1, y - u - 1, 2 * u + 2, 2 * u + 2, u * 0.34); g.stroke(); }
       const b = this.badge(L.num ? String(L.num) : POI[L.l.type] ? L.l.type : (L.l.name || '?')[0], u, du); g.drawImage(b, Math.round(x - b.width / 2), Math.round(y - b.height / 2)); if (L.num) this.game.immo?.maisons(g, x, y, u, L.l.id); if (noms && !hors && !L.num) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = C.noir; g.font = `700 27px ${FONT}`; const n = POI[L.l.type]?.[0] || L.l.name; const yn = y < u + 40 ? y + u + 18 : y - u - 18, xn = clamp$1(x, g.measureText(n).width / 2 + 8, W - g.measureText(n).width / 2 - 8); g.strokeText(n, xn, yn); text(g, n, xn, yn, 27, '#f4f7f8', 700); }
