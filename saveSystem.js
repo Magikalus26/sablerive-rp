@@ -1,4 +1,4 @@
-export const SAVE_VERSION = 13, SAVE_KEY = 'sablerive_rp_save_v1';
+export const SAVE_VERSION = 14, SAVE_KEY = 'sablerive_rp_save_v1';
 const JEU = 'sablerive-rp', SECOURS = SAVE_KEY + '_secours', ANCIENNE = 'sablerive-1', J = 1440, MAX = 4e6;
 
 const SECTIONS = {
@@ -18,11 +18,12 @@ const SECTIONS = {
   hopital: { hop: 'object' },
   caserne: { cas: 'object' },
   veterinaire: { vet: 'object' },
-  pawn: { paw: 'object' }
+  pawn: { paw: 'object' },
+  occasion: { occ: 'object' }
 };
 const DEFAUTS = {
   temps: () => ({ t: 480 }), economie: () => ({ money: 150, job: 'aucune', fuelDue: {}, log: [], done: 0 }), personnage: () => ({}),
-  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), recyclage: () => ({ rec: {} }), incineration: () => ({ inc: {} }), centrale: () => ({ cen: {} }), epuration: () => ({ epu: {} }), hopital: () => ({ hop: {} }), caserne: () => ({ cas: {} }), veterinaire: () => ({ vet: {} }), pawn: () => ({ paw: {} }), autres: () => ({})
+  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), recyclage: () => ({ rec: {} }), incineration: () => ({ inc: {} }), centrale: () => ({ cen: {} }), epuration: () => ({ epu: {} }), hopital: () => ({ hop: {} }), caserne: () => ({ cas: {} }), veterinaire: () => ({ vet: {} }), pawn: () => ({ paw: {} }), occasion: () => ({ occ: {} }), autres: () => ({})
 };
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v), deux = v => String(v).padStart(2, '0');
 const type = (v, t) => t === 'any' ? v !== undefined : t === 'array' ? Array.isArray(v) : t === 'object' ? objet(v) : t === 'number' ? Number.isFinite(v) : typeof v === t;
@@ -39,7 +40,10 @@ export function versEtat(d) {
   s.immo = { ...d.immobilier, t: d.temps.t }; return s;
 }
 
-const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }), 5: d => ({ ...d, saveVersion: 6, recyclage: { rec: {} } }), 6: d => ({ ...d, saveVersion: 7, incineration: { inc: {} } }), 7: d => ({ ...d, saveVersion: 8, centrale: { cen: {} } }), 8: d => ({ ...d, saveVersion: 9, epuration: { epu: {} } }), 9: d => ({ ...d, saveVersion: 10, hopital: { hop: {} } }), 10: d => ({ ...d, saveVersion: 11, caserne: { cas: {} } }), 11: d => ({ ...d, saveVersion: 12, veterinaire: { vet: {} } }), 12: d => ({ ...d, saveVersion: 13, pawn: { paw: {} } }) };
+const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }), 5: d => ({ ...d, saveVersion: 6, recyclage: { rec: {} } }), 6: d => ({ ...d, saveVersion: 7, incineration: { inc: {} } }), 7: d => ({ ...d, saveVersion: 8, centrale: { cen: {} } }), 8: d => ({ ...d, saveVersion: 9, epuration: { epu: {} } }), 9: d => ({ ...d, saveVersion: 10, hopital: { hop: {} } }), 10: d => ({ ...d, saveVersion: 11, caserne: { cas: {} } }), 11: d => ({ ...d, saveVersion: 12, veterinaire: { vet: {} } }), 12: d => ({ ...d, saveVersion: 13, pawn: { paw: {} } }), 13: d => ({ ...d, saveVersion: 14, occasion: { occ: {} } }) };
+function occasion(e) {
+  const o = gages(e), n = Number.isFinite; delete o.g; delete o.m; for (const [k, m] of [['q', 8], ['rep', 1e6], ['dn', 1e6], ['tr', 1e6], ['tq', 1e12]]) if (n(o[k])) o[k] = Math.max(0, Math.min(m, o[k])); else delete o[k]; for (const k of ['vj', 'dj']) o[k] = (Array.isArray(o[k]) ? o[k] : []).filter(q => objet(q) && typeof q.n === 'string' && n(q.p)).slice(0, 12); return o;
+}
 function gages(e) {
   const o = objet(e) ? { ...e } : {}, n = Number.isFinite, liste = (L, K, m) => (Array.isArray(L) ? L : []).filter(q => objet(q) && typeof q.k === 'string' && typeof q.n === 'string' && K.every(k => n(q[k]))).slice(-m), table = (q, a, b) => Object.fromEntries(Object.entries(objet(q) ? q : {}).filter(([, v]) => n(v) && v >= a && v <= b)); o.r = liste(o.r, ['p', 't'], 40); o.g = liste(o.g, ['pr', 'ra', 'd'], 8); o.a = table(o.a, 0, 1e12); o.m = table(o.m, 0.5, 1); for (const [k, m] of [['c', 1e7], ['n', 1e6], ['v', 1e6], ['h', 1e9], ['j', 1e7]]) if (n(o[k])) o[k] = Math.max(0, Math.min(m, o[k])); else delete o[k]; return o;
 }
@@ -78,7 +82,7 @@ export function migrateSave(data) {
   let d = data, v = Number.isInteger(d.saveVersion) ? d.saveVersion : 0; while (v < SAVE_VERSION) { d = MIGRATIONS[v](d); v++; }
   d = { ...d, saveVersion: SAVE_VERSION }; for (const n in DEFAUTS) d[n] = { ...DEFAUTS[n](), ...(objet(d[n]) ? d[n] : {}) };
   if (!type(d.temps.t, 'number') || d.temps.t < 0) d.temps.t = 480; Object.assign(d.temps, instant(d.temps.t));
-  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); d.recyclage.rec = usine(d.recyclage.rec); d.incineration.inc = four(d.incineration.inc); d.centrale.cen = reseau(d.centrale.cen); d.epuration.epu = eaux(d.epuration.epu); d.hopital.hop = soins(d.hopital.hop); d.caserne.cas = secours(d.caserne.cas); d.veterinaire.vet = clinique(d.veterinaire.vet); d.pawn.paw = gages(d.pawn.paw); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
+  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); d.recyclage.rec = usine(d.recyclage.rec); d.incineration.inc = four(d.incineration.inc); d.centrale.cen = reseau(d.centrale.cen); d.epuration.epu = eaux(d.epuration.epu); d.hopital.hop = soins(d.hopital.hop); d.caserne.cas = secours(d.caserne.cas); d.veterinaire.vet = clinique(d.veterinaire.vet); d.pawn.paw = gages(d.pawn.paw); d.occasion.occ = occasion(d.occasion.occ); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
   return d;
 }
 export function verifier(txt) {

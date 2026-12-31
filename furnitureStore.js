@@ -312,4 +312,4 @@ class Meubles {
   }
 }
 
-export { MEUBLES, Meubles, NOMS_CAT, magasin };
+export { FIXE, MEUBLES, Meubles, NOMS_CAT, magasin };

@@ -205,12 +205,12 @@ function mural(ctx, nom, x, z, ry, w, T, o = {}) {
     k.box('wood', 0, 0.1, 0, w - 0.076, 0.02, d - 0.03, BOIS); if (o.boites) for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const X = -w / 2 + 0.22 + i * (w - 0.44) / 5, c = ['#c9a878', '#2e3034', '#d8d3c8', '#8c4a36'][(i + j * 2) % 4]; k.box('gloss', X, 0.121 + j * 0.115, 0.01, 0.3, 0.09, 0.3, c, { b: 0.003 }); k.box('gloss', X, 0.121 + j * 0.115 + 0.085, 0.01, 0.31, 0.026, 0.31, c, { b: 0.003 }); }
   }, { in: 1, keep: 1 });
 }
-function portant(ctx, nom, x, z, ry, T) {
+function portant(ctx, nom, x, z, ry, T, cintres) {
   const w = 1.86; return ctx.meuble('Portant ' + nom.toLowerCase(), x, ctx.y, z, ry, (k, p) => {
     const L = ART[T[0]].cat === 'jean' ? 1.68 : 1.5, tr = ART[T[0]].cat === 'tee'; for (const s of [-1, 1]) { k.cyl('laque', s * w / 2, 0.07, 0, 0.016, 0.016, L - 0.07, 12, NOIR); k.box('laque', s * w / 2, 0.045, 0, 0.034, 0.028, 0.56, NOIR, { b: 0.008 }); for (const e of [-0.25, 0.25]) { k.cyl('flat', 0, 0, 0, 0.026, 0.026, 0.02, 12, '#0f1011', { rz: Q, x: s * w / 2, y: 0.026, z: e }); } } k.cyl('laque', 0, 0, 0, 0.014, 0.014, w + 0.1, 12, NOIR, { rz: Q, y: L }); k.cyl('laque', 0, 0, 0, 0.01, 0.01, w, 10, NOIR, { rz: Q, y: 0.2 }); k.box('wood', 0, 0.2, 0, w - 0.05, 0.018, 0.34, BOIS, { b: 0.004 });
     k.box('laque', 0, L + 0.03, 0, 0.62, 0.15, 0.014, NOIR, { b: 0.004 }); for (const r of [0, Math.PI]) k.panel('vetGlow', 0, L + 0.04, r ? -0.0077 : 0.0077, 0.58, 0.125, r, enseigne(nom)); k.solid(0, 0, 0, w + 0.06, L, 0.44, { ray: false }); T.forEach((t, i) => {
       const X = (i - (T.length - 1) / 2) * (w - 0.24) / (T.length - 1), a = Q - 0.62 + ((i * 7) % 5 - 2) * 0.03, b = geo(ART[t], 0).boundingBox, h = b.max.z, top = L - (tr ? 0.115 : 0.1);
-      k.at(X, 0, 0, a, () => { k.geo('steel', new THREE.TorusGeometry(0.022, 0.0024, 6, 12, 4.2), '#b9bdc0', { x: 0, y: L + 0.004, z: 0, rz: -0.6 }); k.cyl('steel', 0, top - 0.004, 0, 0.0024, 0.0024, 0.1, 6, '#b9bdc0'); if (tr) for (const s of [-1, 1]) k.box('wood', s * 0.105, top - 0.052, 0, 0.225, 0.02, 0.012, BOIS, { rz: -s * 0.2, b: 0.004 }); else { k.box('wood', 0, top - 0.012, 0, 0.36, 0.02, 0.014, BOIS, { b: 0.004 }); for (const s of [-1, 1]) k.box('steel', s * 0.14, top - 0.05, 0, 0.026, 0.05, 0.026, '#a9adb0', { b: 0.004 }); } }); poser(p, t, X, top - h - (tr ? 0.0 : 0.016), 0, { ry: a, rx: Q, dy: [0, -b.max.y / 2, 0], pend: 1, g: -0.004 });
+      k.at(X, 0, 0, a, () => { k.geo('steel', new THREE.TorusGeometry(0.022, 0.0024, 6, 12, 4.2), '#b9bdc0', { x: 0, y: L + 0.004, z: 0, rz: -0.6 }); k.cyl('steel', 0, top - 0.004, 0, 0.0024, 0.0024, 0.1, 6, '#b9bdc0'); if (tr) for (const s of [-1, 1]) k.box('wood', s * 0.105, top - 0.052, 0, 0.225, 0.02, 0.012, cintres ? cintres[i % cintres.length] : BOIS, { rz: -s * 0.2, b: 0.004 }); else { k.box('wood', 0, top - 0.012, 0, 0.36, 0.02, 0.014, cintres ? cintres[i % cintres.length] : BOIS, { b: 0.004 }); for (const s of [-1, 1]) k.box('steel', s * 0.14, top - 0.05, 0, 0.026, 0.05, 0.026, '#a9adb0', { b: 0.004 }); } }); poser(p, t, X, top - h - (tr ? 0.0 : 0.016), 0, { ry: a, rx: Q, dy: [0, -b.max.y / 2, 0], pend: 1, g: -0.004 });
     });
   }, { in: 1, keep: 1 });
 }
@@ -390,4 +390,4 @@ class Garde {
 }
 const P1 = new THREE.Vector3();
 
-export { ART, Garde, Mode, NOMZ, PEINT, SACB, boutique, installer, sac };
+export { ART, Garde, Mode, NOMZ, PEINT, Penderie, SACB, boutique, installer, poser as poserVet, portant, rideau as rideauTissu, sac, table as tableVet };

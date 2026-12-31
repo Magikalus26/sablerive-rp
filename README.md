@@ -36,6 +36,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `fireFleet.js` | Camions de pompiers (4 tailles, échelle pivotante, canon à eau) et voitures de pompiers (3 tailles) |
 | `vetClinic.js` | Clinique vétérinaire : accueil, animalerie, 2 consultations, chirurgie, chenil, toilettage, enclos, 4 véhicules V1 à V4, soins et urgences animales |
 | `pawnShop.js` | Pawn Shop : 28 objets d’occasion en vitrine, expertise, négociation, vente, prêt sur gage, réserve et coffre-fort |
+| `secondHandStore.js` | Seconde Main : vêtements, livres, déco et meubles à petit prix, dépôt, dons, réputation, atelier de tri et reprise à l’usine de recyclage |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |
