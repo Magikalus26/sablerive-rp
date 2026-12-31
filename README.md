@@ -35,6 +35,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `fireStation.js` | Caserne de pompiers : remise P1 à P8, tour de manœuvre, centre d’alerte, vie sur 2 niveaux, mât, interventions incendie |
 | `fireFleet.js` | Camions de pompiers (4 tailles, échelle pivotante, canon à eau) et voitures de pompiers (3 tailles) |
 | `vetClinic.js` | Clinique vétérinaire : accueil, animalerie, 2 consultations, chirurgie, chenil, toilettage, enclos, 4 véhicules V1 à V4, soins et urgences animales |
+| `semiconductorFactory.js` | Méga-usine de semi-conducteurs « Fab 01 » : 4 halls, distributeur de matières à bouton, chaîne de 4 machines sur tapis, empileur de palettes, vente au PC et livraison au Grand Entrepôt |
 | `pawnShop.js` | Pawn Shop : 28 objets d’occasion en vitrine, expertise, négociation, vente, prêt sur gage, réserve et coffre-fort |
 | `secondHandStore.js` | Seconde Main : vêtements, livres, déco et meubles à petit prix, dépôt, dons, réputation, atelier de tri et reprise à l’usine de recyclage |
 | `residentialDistrict.js` | Quartier résidentiel : 10 maisons, 4 petits immeubles, 3 grands immeubles à ascenseur, logements à acheter ou à louer, affichage par étage |
