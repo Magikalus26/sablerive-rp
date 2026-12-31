@@ -30,6 +30,8 @@ https://magikalus26.github.io/sablerive-rp/
 | `incinerationPlant.js` | Usine d’incinération : fosse, grue à grappin, four, turbine, cheminées, salle de contrôle, vente d’énergie |
 | `powerPlant.js` | Centrale électrique : turbines, tours de refroidissement, poste haute tension, lignes, solaire, salle de commande, pannes et vente |
 | `waterTreatmentPlant.js` | Station d’épuration : bassins, filtration, pompes, laboratoire, salle de contrôle, boues et rejet à la rivière |
+| `hospital.js` | Hôpital : 4 blocs, urgences, 16 chambres, nurserie, blocs opératoires, cafétéria, garage A1 à A8, héliport, interventions |
+| `medicalFleet.js` | Ambulances (3 tailles), voitures SAMU, fourgon pharmacie, voiturettes de campus, hélicoptère pilotable |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |
