@@ -201,4 +201,4 @@ class Liaison extends pompier(Voiturette) {
   update(dt, c) { super.update(dt, c); this.clignote(dt); }
 }
 
-export { Liaison, Lourd, TYPES, Vl, Vpi };
+export { Liaison, Lourd, TYPES, Vl, Vpi, agrandir, coller, mettre };
