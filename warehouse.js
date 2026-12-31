@@ -224,7 +224,7 @@ class Ligne {
 
 class Logi {
   constructor(game, ctx) {
-    this.game = game; this.ctx = ctx; this.cfg = game.cfg.logistique; this.gains = this.cfg.gains; this.max = this.cfg.max; this.dests = game.cfg.lots.filter(l => !/^(depot|entrepot)$/.test(l.type)); this.mod = {}; this.t = 0; this.page = 0; this.kl = 0; const S = this.S; S.pris = Array.isArray(S.pris) ? S.pris : []; S.i ||= 0; if (S.m && !(Array.isArray(S.m.L) && S.m.L.every(e => TYPES[e[0]] && this.dest(e[1])))) S.m = null; ctx.inner.add(ctx.hall);
+    this.game = game; this.ctx = ctx; this.cfg = game.cfg.logistique; this.gains = this.cfg.gains; this.max = this.cfg.max; this.dests = game.cfg.lots.filter(l => !/^(depot|entrepot|proprete|vidage)$/.test(l.type)); this.mod = {}; this.t = 0; this.page = 0; this.kl = 0; const S = this.S; S.pris = Array.isArray(S.pris) ? S.pris : []; S.i ||= 0; if (S.m && !(Array.isArray(S.m.L) && S.m.L.every(e => TYPES[e[0]] && this.dest(e[1])))) S.m = null; ctx.inner.add(ctx.hall);
     const Z = ctx.zone; this.Zr = { id: 'entrepot-racks', x: Z.x, z: Z.z, rot: Z.rot, cos: Z.cos, sin: Z.sin, r: 33, col: ctx.colR, acts: [] }; game.zones.push(this.Zr); this.monterStock(); this.lignes = ctx.lignes.map(d => new Ligne(this, d)); game.logi = this;
     const W = (x, z, r) => ({ x: Z.x + x * Z.cos + z * Z.sin, z: Z.z - x * Z.sin + z * Z.cos, yaw: (Z.rot + r) * 180 / PI }), U = this.cfg.utilitaires; this.V = []; const F = (m, id, x, z, r, zone) => { const c = { ...U[m], modele: m, id, y: 0.3, zone, ...W(x, z, r) }; const v = new Utilitaire(game, c); v.name = c.name; this.V.push(v); game.fleet.push(v); game.lamps.push(v.lampObj); }; this.cfg.flotte.forEach((m, i) => F(m, 'util' + (i + 1), m === 'compact' ? 41.05 : 41.85, E.zones[i].z, 0, E.zones[i].id)); this.cfg.parking.forEach((m, i) => F(m, 'park' + (i + 1), 62.4, E.parc[4 + i][1], PI, ''));
     this.flotte = new Flotte(game, this.V); this.manut = new Manutention(game, ctx); this.engins = this.manut.L; this.reperes(); if (!S.off) this.offres(); for (const l of this.lignes) { l.couleur(); l.maj(); } for (const P of ctx.props) P.root?.traverse(m => m.userData.redraw?.()); game.eco.on(() => { this.sale = 1; });
@@ -313,4 +313,4 @@ class Logi {
 }
 const NUL = new THREE.Matrix4().makeScale(0, 0, 0), OUI = /^(Ouvrir|Fermer|Sortir la rampe|Ranger la rampe|Porte)/, POINTS = {};
 
-export { E, Logi, entrepot, slot };
+export { E, Logi, Rideaux, cloison, entrepot, slot };

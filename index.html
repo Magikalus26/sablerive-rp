@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <link rel="modulepreload" href="houseBuilder.js">
 <link rel="modulepreload" href="constructionShop.js">
 <link rel="modulepreload" href="extensionRoads.js">
+<link rel="modulepreload" href="garbageDepot.js">
 <link rel="modulepreload" href="saveSystem.js">
 <link rel="modulepreload" href="main.js">
 </head>
@@ -94,7 +95,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <button id="back">Quitter</button>
 <style>
 .drv{visibility:hidden}.car .drv{visibility:visible}
-.rear .drv:not(#out){visibility:hidden}.mini #k-fx{display:none}
+.rear .drv:not(#out){visibility:hidden}.mini #k-fx{display:none}#k-gyro,#k-hayon{display:none!important}.benne #k-gyro,.benne #k-hayon{display:grid!important}.benne #k-gyro.on{background:#c77a10!important}.car.benne #use{max-width:min(86vw,440px)}
 .car #tel,.car #joy,.car .hint{visibility:hidden}.car #ret{opacity:0}
 .drv,.drv *{touch-action:none}
 #whl{position:absolute;left:calc(20px + var(--l));bottom:calc(24px + var(--b));width:min(44vw,196px);height:78px;border-radius:39px;background:rgba(42,28,16,.5);border:2px solid rgba(255,244,220,.32)}
@@ -123,7 +124,7 @@ body.cart #k-tl,body.cart #k-tr,body.cart #k-warn,body.cart #k-hb{display:none}.
 <button class="drv" id="out">Sortir</button>
 <button class="drv" id="k-vue"><svg viewBox="0 0 30 24"><rect x="3" y="6" width="17" height="13" rx="3"/><path d="m20 11 7-4v11l-7-4"/></svg><b>TPS</b></button>
 <div class="drv" id="bar2">
-<button id="k-tl" aria-label="Clignotant gauche"><svg viewBox="0 0 28 24"><path d="M12 4 4 12l8 8v-5h11V9H12z"/></svg></button><button id="k-warn" aria-label="Feux de détresse"><svg viewBox="0 0 28 24"><path d="M14 3 24 21H4zM14 9l5 9H9z"/></svg></button><button id="k-tr" aria-label="Clignotant droit"><svg viewBox="0 0 28 24"><path d="m16 4 8 8-8 8v-5H5V9h11z"/></svg></button><button id="k-lights" aria-label="Phares : croisement puis plein phare"><svg viewBox="0 0 28 24"><path d="M15 4c5 0 9 3 9 8s-4 8-9 8c-2-5-2-11 0-16zM10 6 3 7M9 12H2M10 18l-7-1"/></svg></button><button id="k-horn" aria-label="Klaxon"><svg viewBox="0 0 28 24"><path d="M4 9v6h5l8 5V4L9 9zM21 8c2 2 2 6 0 8M24 5c4 4 4 10 0 14"/></svg></button><button id="k-hb" aria-label="Frein à main"><svg viewBox="0 0 28 24"><circle cx="14" cy="12" r="7"/><path d="M14 8v5M14 16v.2M4 5c-3 4-3 10 0 14M24 5c3 4 3 10 0 14"/></svg></button><button id="k-fx" aria-label="Mode 4x4">4x4</button>
+<button id="k-tl" aria-label="Clignotant gauche"><svg viewBox="0 0 28 24"><path d="M12 4 4 12l8 8v-5h11V9H12z"/></svg></button><button id="k-warn" aria-label="Feux de détresse"><svg viewBox="0 0 28 24"><path d="M14 3 24 21H4zM14 9l5 9H9z"/></svg></button><button id="k-tr" aria-label="Clignotant droit"><svg viewBox="0 0 28 24"><path d="m16 4 8 8-8 8v-5H5V9h11z"/></svg></button><button id="k-lights" aria-label="Phares : croisement puis plein phare"><svg viewBox="0 0 28 24"><path d="M15 4c5 0 9 3 9 8s-4 8-9 8c-2-5-2-11 0-16zM10 6 3 7M9 12H2M10 18l-7-1"/></svg></button><button id="k-horn" aria-label="Klaxon"><svg viewBox="0 0 28 24"><path d="M4 9v6h5l8 5V4L9 9zM21 8c2 2 2 6 0 8M24 5c4 4 4 10 0 14"/></svg></button><button id="k-hb" aria-label="Frein à main"><svg viewBox="0 0 28 24"><circle cx="14" cy="12" r="7"/><path d="M14 8v5M14 16v.2M4 5c-3 4-3 10 0 14M24 5c3 4 3 10 0 14"/></svg></button><button id="k-fx" aria-label="Mode 4x4">4x4</button><button id="k-gyro" aria-label="Gyrophare"><svg viewBox="0 0 28 24"><path d="M8 19v-6a6 6 0 0 1 12 0v6M5 21h18M14 3V1M5 6 3 4M23 6l2-2M4 12H1M24 12h3"/></svg></button><button id="k-hayon" aria-label="Ouvrir ou fermer la benne arrière"><svg viewBox="0 0 28 24"><path d="M9 20h17V9H12M12 9 4 3M12 9v11M4 3 2 8M4 13v7m-3-3 3 3 3-3"/></svg></button>
 </div>
 <div class="drv" id="whl" role="slider" aria-label="Direction" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i></i></div>
 <div id="fk" class="drv"><b id="fk-h">Fourches</b><button id="fk-u" aria-label="Monter les fourches">▲ Monter</button><button id="fk-d" aria-label="Descendre les fourches">▼ Descendre</button></div>
@@ -194,7 +195,7 @@ h1{font-size:clamp(58px,17vmin,112px);line-height:.92;font-weight:700;letter-spa
 #go span{position:relative}#go .b{display:none}.ready #go .b{display:inline}.ready #go .a{display:none}
 #err{color:#ffd9c0}#menu #ver{font-size:15px;opacity:.75}
 </style>
-<main id="menu"><h1>Sablerive</h1><p>Un village au bord de la piste. Une station, une mairie, une supérette, un hypermarché, un dépôt de livraison, un magasin de meubles, un magasin de matériaux, une agence immobilière, cinq maisons, quinze terrains où construire et 150 € en poche.</p><button id="go" disabled><i id="bar"></i><span class="a">Chargement</span><span class="b">Entrer dans le village</span></button><button id="sv-menu">Sauvegarde</button><p id="part"></p><p id="ver">Version GitHub du 31 décembre, 9 h 34</p><p id="err"></p></main>
+<main id="menu"><h1>Sablerive</h1><p>Un village au bord de la piste. Une station, une mairie, une supérette, un hypermarché, un dépôt de livraison, un magasin de meubles, un magasin de matériaux, une agence immobilière, un entrepôt de camions poubelle, cinq maisons, quinze terrains où construire et 150 € en poche.</p><button id="go" disabled><i id="bar"></i><span class="a">Chargement</span><span class="b">Entrer dans le village</span></button><button id="sv-menu">Sauvegarde</button><p id="part"></p><p id="ver">Version GitHub du 31 décembre, 10 h 19</p><p id="err"></p></main>
 <div id="sauve" role="dialog" aria-modal="true" aria-labelledby="sv-t"><section><header><h2 id="sv-t">Sauvegarde</h2><button id="sv-x" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18"/></svg></button></header><p id="sv-d"></p>
 <div id="sv-g"><button id="sv-ok">Sauvegarder maintenant</button><button id="sv-ex">Exporter la sauvegarde</button><button id="sv-im">Importer une sauvegarde</button><button id="sv-n">Nouvelle partie</button></div>
 <div id="sv-c"><p id="sv-q"></p><button id="sv-non">Annuler</button><button id="sv-oui">Oui, continuer</button></div><p id="sv-m" role="status"></p><input id="sv-f" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></section></div>

@@ -24,6 +24,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `houseBuilder.js` | Construction sur les 15 terrains : pièces fusionnées, toits, portes, fenêtres, garage, atelier, piscine, clôtures, allées, éditeur tactile, catalogue des matériaux et permis |
 | `constructionShop.js` | Magasin Matériaux & Construction, bornes d’achat, guichet d’urbanisme de la mairie |
 | `extensionRoads.js` | Extension est : prolongement de la N10, Rivière de la Sablerive, ponts, ronds-points, routes et parcelles nivelées |
+| `garbageDepot.js` | Entrepôt des camions poubelle, 8 camions CP1 à CP8, métier d’éboueur, zone de vidage |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |
