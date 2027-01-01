@@ -17,10 +17,11 @@ const FRET = {
   netBoi: ['fagot de bois', k => { for (let i = 0; i < 9; i++) k.box('wood', 0, 0.01 + (i / 3 | 0) * 0.082, (i % 3 - 1) * 0.1, 1.38, 0.076, 0.094, ['#c49a63', '#b98d55', '#cfa873'][i * 2 % 3], { b: 0.006 }); for (const e of D2) { k.box('flat', e * 0.46, 0, 0, 0.03, 0.262, 0.312, '#2f68ad', { b: 0 }); } }],
   netBri: ['pack de briques', k => { k.box('flat', 0, 0, 0, 0.56, 0.03, 0.42, '#8b7a63', { b: 0.004 }); for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { const x = (i % 3 - 1) * 0.186 + 0, z = (i / 3 | 0) * 0.208 - 0.104; k.box('flat', x, 0.032 + j * 0.082, z, 0.178, 0.076, 0.198, ['#a9543a', '#b8634a', '#9c4a33', '#b05a3e'][(i * 3 + j) % 4], { b: 0.006 }); } for (const e of D2) k.box('gloss', e * 0.14, 0, 0, 0.018, 0.366, 0.43, '#23282a', { b: 0 }); }],
   netCar: ['carton de dépôt', carton(0.5, 0.36, 0.4, '#c08d55', etq('DÉPÔT', 'Objets d’occasion', '#7a5a2c'), 0.24)],
+  netTec: ['carton high-tech', carton(0.44, 0.34, 0.38, '#d9dee3', etq('HIGH-TECH', 'Fragile, Sablerive Tech', '#2f7bf0'), 0.26)],
   netKit: ['meuble en kit', carton(1.12, 0.17, 0.52, '#c9975c', etq('MEUBLE EN KIT', 'Livraison à domicile', '#2f5a55'), 0.34)]
 };
 const SITES = {
-  entrepot: ['Grand Entrepôt', 'entrepot'], hopital: ['Hôpital, réception arrière', 'hopital'], veterinaire: ['Clinique vétérinaire', 'veterinaire', 20], caserne: ['Caserne de pompiers', 'caserne', 22], materiaux: ['Matériaux & Construction', 'materiaux', 20], seconde: ['Seconde Main', 'seconde', 15], pawn: ['Pawn Shop', 'pawn', 15], hyper: ['Hypermarché', 'hyper', 30],
+  entrepot: ['Grand Entrepôt', 'entrepot'], hopital: ['Hôpital, réception arrière', 'hopital'], veterinaire: ['Clinique vétérinaire', 'veterinaire', 20], caserne: ['Caserne de pompiers', 'caserne', 22], materiaux: ['Matériaux & Construction', 'materiaux', 20], seconde: ['Seconde Main', 'seconde', 15], tech: ['Sablerive Tech', 'tech', 20], pawn: ['Pawn Shop', 'pawn', 15], hyper: ['Hypermarché', 'hyper', 30],
   semi: ['Fab 01, quais', 'semi'], recyclage: ['Usine de recyclage', 'recyclage'], epuration: ['Station d’épuration', 'epuration'], decharge: ['Décharge', 'decharge'], incineration: ['Incinération', 'incineration']
 };
 const FAMILLES = ['Livraisons', 'Déchets et énergie', 'Urgences'];
@@ -30,6 +31,7 @@ const TYPES = {
   feu: { f: 0, n: 'Équipement de secours', a: ['caserne'], k: ['netFeu'], q: 4, b: 46, u: 11, r: 'cas', v: 'Utilitaire ou pickup' },
   mat: { f: 0, n: 'Enduits, bois et briques', a: ['materiaux'], k: ['netEnd', 'netBoi', 'netBri'], q: 6, b: 30, u: 8, r: 'mat', v: 'Pickup ou utilitaire' },
   div: { f: 0, n: 'Cartons et colis divers', a: ['seconde', 'pawn'], k: ['netCar'], q: 5, b: 28, u: 6, r: 'occ', v: 'Utilitaire ou pickup' },
+  tec: { f: 0, n: 'Cartons high-tech', a: ['tech'], k: ['netTec'], q: 5, b: 36, u: 9, r: 'tec', v: 'Utilitaire ou 4x4' },
   dom: { f: 0, n: 'Meubles en kit à domicile', a: null, k: ['netKit'], q: 3, b: 34, u: 10, v: 'Utilitaire ou pickup' },
   puc: { f: 0, n: 'Palettes de puces', de: 'semi', a: ['entrepot', 'hyper'], q: 2, b: 40, u: 15, v: 'Utilitaire ou pickup' },
   bal: { f: 1, n: 'Balles recyclées', de: 'recyclage', q: 3, b: 24, u: 8, v: 'Utilitaire ou pickup' },
@@ -38,7 +40,7 @@ const TYPES = {
   urg: { f: 2, n: 'Accident, pompiers et SAMU', b: 90, v: 'Camion de pompiers, puis ambulance ou hélicoptère' },
   ani: { f: 2, n: 'Animal blessé', b: 30, v: 'Véhicule vétérinaire V1 à V4' }
 };
-const VIDAGE = [['dech', 'Décharge'], ['rec', 'Recyclage'], ['inc', 'Incinération']], RES = { hop: 55, vet: 40, cas: 65, mat: 35, occ: 50 }, NOMR = { hop: 'hôpital', vet: 'clinique', cas: 'caserne', mat: 'magasin', occ: 'boutique' }, BALLE = { c: ['balC', 'carton'], p: ['balP', 'plastique'], m: ['balM', 'métal'] };
+const VIDAGE = [['dech', 'Décharge'], ['rec', 'Recyclage'], ['inc', 'Incinération']], RES = { hop: 55, vet: 40, cas: 65, mat: 35, occ: 50, tec: 70 }, NOMR = { hop: 'hôpital', vet: 'clinique', cas: 'caserne', mat: 'magasin', occ: 'boutique', tec: 'boutique Tech' }, BALLE = { c: ['balC', 'carton'], p: ['balP', 'plastique'], m: ['balM', 'métal'] };
 
 class Reseau {
   constructor(game) {
@@ -90,7 +92,7 @@ class Reseau {
   accepter(t) {
     const g = this.game, S = this.S, T = TYPES[t], non = S.c ? 'Terminez ou annulez d’abord le contrat en cours.' : this.dispo(t); if (non) { g.audio.beep(false); return this.dire(non, 1); } const o = this.offre(t), c = { t, et: 1, l: 0, p: 0, n: 0 };
     if (t === 'tou') { c.i = o.i; c.p = T.b; S.c = c; g.om.lancer(o.i); } else if (t === 'urg') { Object.assign(c, { x: o.x, z: o.z, px: o.px, pz: o.pz, nom: o.n, p: T.b, c0: g.cas.S.n }); S.c = c; g.cas.accepter('accident', { x: o.x, z: o.z, n: o.n }); } else if (t === 'ani') { Object.assign(c, { x: o.x, z: o.z, nom: o.n, p: T.b, c0: g.veto.S.n }); S.c = c; g.veto.accepter('blesse', { x: o.x, z: o.z, n: o.n }); }
-    else { const n = this.nombre(t, o); Object.assign(c, { de: T.de || 'entrepot', a: o.a, n, p: this.prime(t, o) - this.valeur(t, o.a, o.q, n) }); if (o.q) c.q = o.q; if (t === 'bou') { c.kg = 0; c.n = 1; } S.c = c; } delete S.o[t]; g.audio.beep(); const d = this.texte(); g.toast(`Contrat accepté : ${d.titre}. ${d.etape}`); this.dire('Contrat accepté. Le GPS est réglé.'); this.fait(); return true;
+    else { const n = this.nombre(t, o); Object.assign(c, { de: T.de || 'entrepot', a: o.a, n, p: this.prime(t, o) - this.valeur(t, o.a, o.q, n) }); if (o.q) c.q = o.q; if (t === 'bou') { c.kg = 0; c.n = 1; } S.c = c; } delete S.o[t]; g.audio.beep(); const d = this.texte(); g.toast(`Contrat accepté : ${d.titre}. ${d.etape}`); g.ph?.sms('Réseau Inter-Métiers', `Contrat ${d.titre}, prime ${euros(d.p)}. ${d.etape}`, 1); this.dire('Contrat accepté. Le GPS est réglé.'); this.fait(); return true;
   }
   annuler() { const g = this.game, S = this.S, c = S.c; if (!c || this.oc) return; S.c = null; for (const o of this.caisses()) g.cargo.remove(o); g.cargo.count(); g.cargo.sync(); if (c.t === 'tou' && g.om?.tournee?.id === c.i) g.om.abandonner(); if (c.t === 'urg') { if (g.cas?.S.mi && !g.cas.S.mi.ok) g.cas.annuler(); if (c.et === 2) g.hop?.annuler(); S.e.urg = g.immo.t + 90; } if (c.t === 'ani') { g.veto?.annuler(); S.e.ani = g.immo.t + 90; } g.audio.beep(false); g.toast('Contrat annulé.'); this.dire('Contrat annulé.'); this.fait(); }
   fait() { const g = this.game; if (g.gps) g.gps.ct = 0; g.shadowDirty = true; g.eco.emit(); this.peindre(); }
@@ -128,7 +130,7 @@ class Reseau {
     this.J.push(dt => { t += dt; if (t < 0.5) return true; this.oc = 0; if (this.S.c !== c) return false; const R = L.filter(o => g.cargo.items.includes(o) && o.car === v).slice(0, n), k = R.length; if (!k) return false; let val = 0; if (c.t === 'bal') { val = this.valeur('bal', c.a, c.q, k); if (c.a === 'semi') g.fab?.recevoir(R.map(() => c.q)); g.rec.S.v += k; g.rec.S.g = r2(g.rec.S.g + val); g.rec.sale = 1; this.S.tr = r2(this.S.tr + k * 0.8); } else if (c.t === 'puc') { val = this.valeur('puc', c.a, 0, k); g.fab.S.v += k; g.fab.S.g = r2(g.fab.S.g + val); g.fab.sale = 1; } for (const o of R) g.cargo.remove(o); g.cargo.count(v); g.cargo.sync(); if (po) v.arriere(0); g.audio.thud(0.8); const r = TYPES[c.t].r; if (r) this.S.r[r] = Math.min(100, this.S.r[r] + k * 8); const a0 = c.l; c.l += k; const p = Math.round(c.p * c.l / c.n) - Math.round(c.p * a0 / c.n) + val; if (c.l >= c.n) this.fin(p, `Livraison complète, ${this.lieu(c.a).n}`); else { c.et = 1; this.payer(p, 'Livraison inter-métiers'); g.toast(`${c.l} sur ${c.n} livrés : +${euros(p)}. Retournez chercher la suite.`); this.fait(); } return false; });
   }
   payer(p, l) { this.S.g = r2(this.S.g + p); if (p) this.game.eco.move(p, l); }
-  fin(p, t) { const g = this.game, c = this.S.c, f = TYPES[c.t].f; this.S.c = null; if (f === 2) this.S.u++; else if (c.t !== 'tou') { this.S.l++; g.eco.s.done++; } this.payer(p, 'Prime du réseau'); g.audio.beep(); g.toast(`${t} : +${euros(p)}. Contrat terminé.`); this.fait(); }
+  fin(p, t) { const g = this.game, c = this.S.c, f = TYPES[c.t].f; this.S.c = null; if (f === 2) this.S.u++; else if (c.t !== 'tou') { this.S.l++; g.eco.s.done++; } this.payer(p, 'Prime du réseau'); g.audio.beep(); g.toast(`${t} : +${euros(p)}. Contrat terminé.`); g.ph?.sms('Réseau Inter-Métiers', `${t}. ${euros(p)} versés sur votre compte.`, 1); g.tech?.stocker(); this.fait(); }
   vide(v, q, D, fini) {
     const g = this.game, S = this.S, c = S.c, k = D === g.rec ? 'tr' : D === g.inc ? 'ti' : 'td'; S[k] = r2(S[k] + q * 0.08); if (c?.t === 'tou' && fini) return this.fin(c.p, 'Tournée terminée et benne vidée');
     if (c?.t === 'bou' && c.et === 2 && c.v === v.id) { if (D === g[c.a === 'decharge' ? 'dech' : 'inc']) this.fin(c.p, `${nb(c.kg)} kg de boues ${c.a === 'decharge' ? 'enfouis à la décharge' : 'brûlés avec les déchets'}`); else { S.c = null; g.toast('Boues vidées sur un autre site : le contrat est clos sans prime du réseau.'); this.fait(); } } else this.fait();
