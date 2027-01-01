@@ -421,13 +421,13 @@ function carMats() {
     cb *= uSunK * step( 0.0, sl.y );
     ` + THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= cb;')); }; m.customProgramCacheKey = () => 'cab'; return m; };
   const P = T$2.plaster, n = v => new THREE.Vector2(v, v);
-  addMat('carPaint', dusty(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.07 }), 0.4, 0.86, 0.6, 0.07), 1.15);
-  addMat('carPlast', dusty(std({ roughness: 0.78, metalness: 0, normalMap: P.normalMap, normalScale: n(0.9) }), 0.35, 0.8, 0.5, 0.06), 0.9);
-  addMat('carRub', dusty(std({ roughness: 0.94, metalness: 0, normalMap: P.normalMap, normalScale: n(0.6) }), 0.5, 0.52, 0, 0.3), 0.7);
-  addMat('carAlloy', std({ roughness: 0.3, metalness: 0.95 }), 1.1);
+  addMat('carPaint', dusty(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.05 }), 0.34, 0.74, 0.34, 0.03), 1.15);
+  addMat('carPlast', dusty(std({ roughness: 0.78, metalness: 0, normalMap: P.normalMap, normalScale: n(0.9) }), 0.3, 0.7, 0.3, 0.04), 0.9);
+  addMat('carRub', dusty(std({ roughness: 0.86, metalness: 0, normalMap: P.normalMap, normalScale: n(0.6) }), 0.5, 0.52, 0, 0.11), 0.75);
+  addMat('carAlloy', std({ roughness: 0.28, metalness: 0.82 }), 1.15);
   addMat('carMir', std({ roughness: 0.03, metalness: 1 }), 1.25);
   addMat('carGlass', std({ roughness: 0.04, metalness: 0.85, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }), 1.4);
-  addMat('carInt', cab(std({ roughness: 0.74, metalness: 0, normalMap: P.normalMap, normalScale: n(0.8) })), 1.15, env);
+  addMat('carInt', cab(std({ roughness: 0.74, metalness: 0, normalMap: P.normalMap, normalScale: n(0.8), side: THREE.DoubleSide })), 1.15, env);
   addMat('carSeat', cab(std({ map: T$2.fabric.map, normalMap: T$2.fabric.normalMap, roughness: 0.92, metalness: 0 })), 1.05, env);
   addMat('lamps', new THREE.MeshBasicMaterial({ vertexColors: true }));
 }
