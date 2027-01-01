@@ -429,6 +429,7 @@ function carMats() {
   addMat('carPlast', dusty(std({ roughness: 0.86, metalness: 0, normalMap: P.normalMap, normalScale: n(0.9) }), 0.3, 0.7, 0.3, 0.04), 0.9);
   addMat('carRub', dusty(std({ roughness: 0.92, metalness: 0, normalMap: P.normalMap, normalScale: n(0.6) }), 0.5, 0.52, 0, 0.11), 0.75);
   addMat('carAlloy', std({ roughness: 0.28, metalness: 0.8 }), 1.15);
+  addMat('carDeco', std({ roughness: 0.3, metalness: 0.75 }), 1.1);
   addMat('carMir', std({ roughness: 0.03, metalness: 1 }), 1.25);
   addMat('carGlass', std({ roughness: 0.08, metalness: 0.85, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }), 1.4);
   addMat('carInt', cab(std({ roughness: 0.74, metalness: 0, normalMap: P.normalMap, normalScale: n(0.8), side: THREE.DoubleSide })), 1.15, env);

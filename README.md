@@ -16,6 +16,10 @@ https://magikalus26.github.io/sablerive-rp/
 | `pbrMaterials.js` | Textures PBR procédurales en cache (512 max) : couleur, relief, rugosité ; shader du sol sans répétition |
 | `player.js` | Personnage, animations, tenue, tatouages, contrôles FPS |
 | `vehicles.js` | Pickup, voiture sans permis, camion, fourgons, SUV, chariots motorisés, engins d’entrepôt, chargement, vue FPS et TPS |
+| `carCatalog.js` | Les 14 voitures civiles ajoutées : cotes, prix, conso, performances, feux et calandres |
+| `civilCars.js` | Construction des voitures civiles : carrosseries courbes, portières, coffres, habitacles, versions allégées |
+| `carCustomization.js` | Personnalisation des voitures civiles : 60 jantes, 60 pneus, 60 peintures, 60 skins, 60 intérieurs, 60 volants |
+| `showroom.js` | Concessionnaire : voitures exposées, parking d’exposition, fiches, essais |
 | `buildings.js` | Station, mairie, supérette, maisons, agence, concessionnaires, garage, dépôt, bar, salon de tatouage |
 | `hypermarket.js` | Hypermarché, rayons, caisses, chariots, distributeurs, arrière-boutique |
 | `warehouse.js` | Grand entrepôt, quais, machines, métier logistique |
