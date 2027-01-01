@@ -472,7 +472,7 @@ class PlayerFPS {
     this.ty = this.yaw; this.tp = this.pitch; this.eye = 0; this.bob = 0; this.amp = 0; this.stepN = 0; this.bas = 0; this.kind = 'sable'; this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; cam.rotation.order = 'YXZ';
   }
   look(dx, dy) { this.ty -= dx; this.tp = Math.max(-1.42, Math.min(1.42, this.tp - dy)); }
-  near(f) { for (const z of this.game.zones) { const dx = this.pos.x - z.x, dz = this.pos.z - z.z; if (dx * dx + dz * dz < z.r * z.r) f(z, dx * z.cos - dz * z.sin, dx * z.sin + dz * z.cos); } }
+  near(f) { const g = this.game, Z = g.zones, q = this.pos, L = this.nz ||= []; if (this.nzT !== g.nf || this.nzZ !== Z || this.nzN !== Z.length || (q.x - this.nzX) ** 2 + (q.z - this.nzY) ** 2 > 1) { this.nzT = g.nf; this.nzZ = Z; this.nzN = Z.length; this.nzX = q.x; this.nzY = q.z; L.length = 0; for (let i = 0; i < Z.length; i++) { const z = Z[i], a = q.x - z.x, b = q.z - z.z, r = z.r + 1.5; if (a * a + b * b < r * r) L.push(z); } } for (const z of L) { const dx = this.pos.x - z.x, dz = this.pos.z - z.z; if (dx * dx + dz * dz < z.r * z.r) f(z, dx * z.cos - dz * z.sin, dx * z.sin + dz * z.cos); } }
   collide() {
     const y0 = this.pos.y + STEP, y1 = this.pos.y + TALL - this.bas;
     for (let it = 0; it < 3; it++) {

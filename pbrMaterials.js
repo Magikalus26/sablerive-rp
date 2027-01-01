@@ -191,4 +191,6 @@ function champDuSol(RS) {
   const t = new THREE.DataTexture(P, M, M, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.name = 'champ'; t.needsUpdate = true; U.uChamp.value = t; U.uCadre.value.set(G.x, G.z, 1 / L, 1 / H); return t;
 }
 
-export { CACHE, U, champDuSol, creerTextures, finition, patiner, pbr };
+const alleger = PR => { for (const [n, e] of Object.entries(CACHE)) { if (n === 'macro') continue; for (const t of [e.map, e.normalMap, e.roughnessMap]) { const i = t?.source.data; if (!i?.data?.length) continue; const D = i.data; if (t === e.map) { let r = 0, g = 0, b = 0, q = 0; for (let j = 0; j < D.length; j += 4 * 977) { r += (D[j] / 255) ** 2.2; g += (D[j + 1] / 255) ** 2.2; b += (D[j + 2] / 255) ** 2.2; q++; } i.moy = [r / q, g / q, b / q]; } const f = () => { t.onUpdate = null; i.data = null; }, p = PR.get(t); if (p.__webglTexture && p.__version === t.version) f(); else t.onUpdate = f; } } };
+
+export { CACHE, U, alleger, champDuSol, creerTextures, finition, patiner, pbr };

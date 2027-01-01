@@ -43,7 +43,8 @@ https://magikalus26.github.io/sablerive-rp/
 | `pawnShop.js` | Pawn Shop : 28 objets d’occasion en vitrine, expertise, négociation, vente, prêt sur gage, réserve et coffre-fort |
 | `secondHandStore.js` | Seconde Main : vêtements, livres, déco et meubles à petit prix, dépôt, dons, réputation, atelier de tri et reprise à l’usine de recyclage |
 | `residentialDistrict.js` | Quartier résidentiel : 10 maisons, 4 petits immeubles, 3 grands immeubles à ascenseur, logements à acheter ou à louer, affichage par étage |
-| `qualityManager.js` | Qualité Standard ou Éco, limite d'images par seconde, pause quand l'onglet est caché, reprise après perte de l'affichage, brume et textures combinées |
+| `qualityManager.js` | Qualité Standard ou Éco, mode sûr `?safe=1`, compteur `?debug=1`, limite d'images par seconde, pause quand l'onglet est caché, brume et textures combinées |
+| `interiorStreamer.js` | Charge et décharge réellement les intérieurs (2 au plus), les façades détaillées, les véhicules et le sol lointains ; range leurs données compressées ; gère les planches de panneaux et les écrans |
 | `staticBatching.js` | Regroupe les décors fixes et les véhicules garés en quelques dessins, masque les petits détails lointains et les objets hors champ |
 | `vehicleMeshFactory.js` | Pièces communes des véhicules : tôles épaisses fermées, passages de roues, pneus et jantes, phares, calandres, rampes de gyrophares, dômes, modèles éloignés sans trou |
 | `jobNetwork.js` | Réseau Inter-Métiers : contrats entre bâtiments, cargaisons, GPS retrait puis destination, choix du site de vidage, urgences conjointes, ressources partagées |
@@ -62,3 +63,10 @@ Aucune compilation : modifiez un fichier, envoyez-le, la page se met à jour.
 ## Réglages mobiles
 
 Dans `world.js`, `worldConfig.quality` : définition maximale (`dpr`), ombres, distance d’affichage des intérieurs.
+
+## Mémoire et diagnostic
+
+- `?debug=1` affiche chaque seconde : images par seconde, géométries, textures, dessins, triangles, intérieurs montés, lumières et taille de la sauvegarde.
+- `?safe=1` lance le jeu en mode sûr : rendu x1, sans ombres ni lissage, planches réduites, un seul intérieur monté.
+- Un intérieur se monte à moins de 20 m et se démonte au-delà de 40 m, après 2,5 s. Deux intérieurs au plus restent en mémoire.
+- Les géométries rangées sont compressées dans des `Blob` par un travailleur à part ; elles reviennent sans reconstruire le bâtiment.

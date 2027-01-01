@@ -1572,7 +1572,7 @@ TYPES.custom = garage; TYPES.hyper = hyper; TYPES.mode = boutique; TYPES.salon =
 const buildingTypes = TYPES;
 function buildLot(game, lot, tr) {
   const root = new THREE.Group(), ctx = { game, lot, root, kit: new Kit(), y: 0, zone: { id: lot.id, x: tr.x, z: tr.z, rot: tr.rot, cos: Math.cos(tr.rot), sin: Math.sin(tr.rot), acts: [], r: (lot.size ? Math.hypot(lot.size[0] / 2, lot.size[1] / 2) : Math.hypot(game.cfg.grid.w / 2, game.cfg.grid.d / 2 + (lot.extend || 0))) + 2 }, ticks: [], lamps: [], doors: [], items: {}, screens: [], its: [], pumps: [], tanks: [], dyn: new THREE.Group() };
-  root.position.set(tr.x, 0, tr.z); root.rotation.y = tr.rot; root.add(ctx.dyn);
+  root.position.set(tr.x, 0, tr.z); root.rotation.y = tr.rot; root.add(ctx.dyn); ctx.kit.sep = 1;
   ctx.act = a => { a.range ??= 2.3; a.zone = ctx.zone; ctx.zone.acts.push(a); return a; };
   ctx.tick = f => ctx.ticks.push(f);
   ctx.item = (t, x, y, z, ry, on, jit, lock) => { const m = ctx.kit.T.clone().multiply(mat4(x, y, z, 0, ry + jit, 0)); (ctx.items[t] ||= []).push({ m, on, lock }); };
