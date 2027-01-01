@@ -155,7 +155,7 @@ const worldConfig = {
   extension,
   espaces: [{ id: 'parc', type: 'parc', pos: m(plan.parc.jeu), rot: plan.parc.jeu[2], size: [30, 40], name: 'Parc municipal', jeu: [0, 0, 17, 29] }],
   sun: { azimuth: 208, elevation: 33 },
-  fog: { color: [0.75, 0.655, 0.525], density: 0.0047 },
+  fog: { color: [0.75, 0.655, 0.525], density: 0.0021 },
   quality: { dpr: 1.5, dprMin: 1, shadow: 1024, shadowRange: 20, interiorRange: 34, interiorMax: 40, ecran: 512 },
   scatter: { cactus: 90, bush: 620, rock: 300, margin: 95 },
   spawn: { x: -50, z: 2.6, yaw: -90 },
@@ -320,7 +320,7 @@ g.fillStyle = '#fff'; g.fillRect(0, 0, S$2, SH);
 let X$1 = 20, Y$1 = 2, R = 0;
 const FONT = '"Avenir Next Condensed","DIN Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif';
 const atlasTex = new THREE.CanvasTexture(cv$1);
-atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.anisotropy = 8;
+atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.anisotropy = 4;
 function slot(key, w, h, draw) {
   if (store$1[key]) return store$1[key];
   if (X$1 + w + 4 > S$2) { X$1 = 2; Y$1 += R + 4; R = 0; }
@@ -337,7 +337,7 @@ const text = (c, t, x, y, px, col, w = 700, max) => { c.font = `${w} ${px}px ${F
 const plate = (key, w, h, bg, lines) => slot(key, w, h, c => { c.fillStyle = bg; c.fillRect(0, 0, w, h); for (const [t, y, px, col, wt] of lines) text(c, t, w / 2, y, px, col, wt, w - 16); });
 function planche(S, SH) {
   const cv = document.createElement('canvas'), store = {}; cv.width = S; cv.height = SH; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, S, SH); let X = 20, Y = 2, R = 0;
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const A = { tex, get y() { return Y + R; }, WHITE: { u0: 4 / S, v0: 1 - 8 / SH, u1: 8 / S, v1: 1 - 4 / SH } };
   A.slot = (key, w, h, draw) => { if (store[key]) return store[key]; if (X + w + 4 > S) { X = 2; Y += R + 4; R = 0; } if (Y + h > SH) console.warn('planche pleine : ' + key); g.save(); g.translate(X, Y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.textAlign = 'center'; g.textBaseline = 'middle'; draw(g, w, h); g.restore(); const s = store[key] = { u0: (X + 1) / S, v0: 1 - (Y + h - 1) / SH, u1: (X + w - 1) / S, v1: 1 - (Y + 1) / SH }; X += w + 4; R = Math.max(R, h); tex.needsUpdate = true; return s; };
   A.plate = (key, w, h, bg, lines) => A.slot(key, w, h, c => { c.fillStyle = bg; c.fillRect(0, 0, w, h); for (const [t, y, px, col, wt] of lines) text(c, t, w / 2, y, px, col, wt, w - 14); }); return A;
@@ -349,7 +349,7 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
   'vec2 eg = smoothstep( vec2( 0.0 ), vec2( 0.09 ), shadowCoord.xy ) * smoothstep( vec2( 0.0 ), vec2( 0.09 ), 1.0 - shadowCoord.xy );\n#ifdef INTERIEUR\n return shadow * eg.x * eg.y;\n#else\n return mix( 1.0, shadow, shadowIntensity * eg.x * eg.y );\n#endif'
 );
 
-const TILE = { sand: 4, asphalt: 3.6, bitume: 3.6, concrete: 2.4, pave: 2.4, stucco: 2.6, plaster: 2, wood: 0.9, metal: 1.8, steel: 1, corr: 1, tole: 1.5, cire: 2.4, clay: 1, floor: 2.4, rock: 2, carPlast: 0.3, carRub: 0.3, carInt: 0.26, carSeat: 0.2, carAlloy: 0.5, c_brique: 1.04, c_briqueG: 1.04, c_pierre: 2.4, c_lames: 0.9, c_ardoise: 1.5, c_zinc: 1, c_graviers: 0.9, c_feuilles: 1.1 };
+const TILE = { sand: 3, asphalt: 3, bitume: 3, concrete: 2.4, pave: 2.4, stucco: 2.4, plaster: 2, wood: 0.9, metal: 1.8, steel: 1.5, corr: 1, tole: 1.5, cire: 2.4, clay: 1, floor: 2.4, rock: 2, carPlast: 0.3, carRub: 0.3, carInt: 0.26, carSeat: 0.2, carAlloy: 0.5, c_brique: 1.04, c_briqueG: 1.04, c_pierre: 2.4, c_lames: 0.9, c_ardoise: 1.5, c_zinc: 1, c_graviers: 0.9, c_feuilles: 1.1 };
 const U$1 = U$3, store = {};
 let T$2, env, env2;
 
@@ -365,12 +365,12 @@ const make = {
   ao: () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
   flat: () => std({ roughness: 0.72, metalness: 0 }),
   gloss: () => std({ roughness: 0.24, metalness: 0.12 }),
-  glass: () => std({ roughness: 0.04, metalness: 0.92, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }),
-  verre: () => std({ roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+  glass: () => std({ roughness: 0.08, metalness: 0.92, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }),
+  verre: () => std({ roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
   tole: () => weather(std({ metalness: 0.12, normalScale: new THREE.Vector2(0.9, 0.9) }, 'bardage'), 0.4),
   laque: () => weather(std({ roughness: 0.5, metalness: 0.25 }), 0.32),
   laqueI: () => std({ roughness: 0.5, metalness: 0.1 }),
-  vitrine: () => std({ roughness: 0.04, metalness: 0.9, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
+  vitrine: () => std({ roughness: 0.08, metalness: 0.9, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
   cire: () => std({ roughness: 0.3, metalness: 0.05, map: T$2.plaster.map }),
   glow: () => new THREE.MeshBasicMaterial({ vertexColors: true }),
   atlas: () => new THREE.MeshStandardMaterial({ map: atlasTex, vertexColors: true, roughness: 0.55, metalness: 0 }),
@@ -382,7 +382,7 @@ const make = {
   metalI: () => std({ roughness: 0.55, metalness: 0.1, map: T$2.plaster.map, normalMap: T$2.plaster.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }),
   atlasGlow: () => new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true })
 };
-const ENV = 0.84, STRONG = { cire: 0.9, vitrine: 1.5, glass: 1.5, gloss: 1.1, steel: 1.1 };
+const ENV = 0.84, STRONG = { cire: 0.9, vitrine: 1.4, glass: 1.4, gloss: 1.1, steel: 1.1 };
 
 function M(name) {
   if (store[name]) return store[name]; if (name.includes('#')) return M(name.split('#')[0]);
@@ -394,13 +394,16 @@ function M(name) {
   if (m.isMeshStandardMaterial && /^(sand|herbe|drift|pave|stucco|clay|rock)$/.test(name)) m.defines = { ...m.defines, MATTE: '' }; if (int && m.isMeshStandardMaterial) m.defines = { ...m.defines, INTERIEUR: '' }; m.name = name; m.userData.b = b;
   return store[name] = m;
 }
-const AMB = { value: new THREE.Color(0, 0, 0) }, ambiant = s => { s.uniforms.uAmb = AMB; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmb;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uAmb;'); };
+const AMB = { value: new THREE.Color(0, 0, 0) }, LAMPES = { p: { value: [0, 1, 2].map(() => new THREE.Vector3(0, -99, 0)) }, c: { value: [0, 1, 2].map(() => new THREE.Color(0, 0, 0)) } }, ambiant = s => { s.uniforms.uAmb = AMB; s.uniforms.uLp = LAMPES.p; s.uniforms.uLc = LAMPES.c; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmb, uLp[ 3 ], uLc[ 3 ];').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    vec3 el = vec3( 0.0 ); for ( int i = 0; i < 3; i ++ ) { vec3 dl = ( viewMatrix * vec4( uLp[ i ], 1.0 ) ).xyz + vViewPosition; float d2 = dot( dl, dl ), wd = clamp( 1.0 - d2 * d2 * 0.000068, 0.0, 1.0 ); el += uLc[ i ] * ( max( dot( normal, dl ) * inversesqrt( d2 ), 0.0 ) * pow( d2 + 0.02, -0.85 ) * wd * wd ); }
+    reflectedLight.directDiffuse += el * BRDF_Lambert( material.diffuseColor );`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uAmb;'); };
 let CLR = 1; function clarte(k, a = 0) { AMB.value.setRGB(a, a * 0.94, a * 0.86); if (k === CLR) return; for (const [n, m] of Object.entries(store)) if (n.endsWith('I') && m.isMeshStandardMaterial) m.envMapIntensity *= k / CLR; if (store.ceil) store.ceil.emissiveIntensity = Math.min(0.86, 0.2 * k); CLR = k; }
 async function initMaterials(progress, aniso) { T$2 = await creerTextures(progress, aniso); return T$2; }
 function setEnv(e, strong) {
   if (strong) env2 = e; else env = e;
   for (const m of Object.values(store)) if (m.isMeshStandardMaterial && (!!STRONG[m.userData.b] === !!strong || !strong)) { m.envMap = e; m.needsUpdate = true; }
 }
+const changerEnv = (a, b, scene) => { if (env === a) env = b; if (env2 === a) env2 = b; const f = m => { if (m.envMap === a) { m.envMap = b; m.needsUpdate = true; } }; for (const m of Object.values(store)) f(m); scene.traverse(o => { for (const m of [].concat(o.material || [])) f(m); }); if (scene.environment === a) scene.environment = b; };
 const lit = (o, k = 1) => { const m = new THREE.MeshStandardMaterial(o); m.envMap = env; m.envMapIntensity = k; return m; };
 const weathered = (m, d, mode) => weather(m, d, mode);
 const addMat = (n, m, k = 1, e = env2 || env) => { m.name = n; m.userData.b = n; if (m.isMeshStandardMaterial) { m.envMap = e; m.envMapIntensity = k; } return store[n] = m; };
@@ -421,12 +424,12 @@ function carMats() {
     cb *= uSunK * step( 0.0, sl.y );
     ` + THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= cb;')); }; m.customProgramCacheKey = () => 'cab'; return m; };
   const P = T$2.plaster, n = v => new THREE.Vector2(v, v);
-  addMat('carPaint', dusty(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.05 }), 0.34, 0.74, 0.34, 0.03), 1.15);
-  addMat('carPlast', dusty(std({ roughness: 0.78, metalness: 0, normalMap: P.normalMap, normalScale: n(0.9) }), 0.3, 0.7, 0.3, 0.04), 0.9);
-  addMat('carRub', dusty(std({ roughness: 0.86, metalness: 0, normalMap: P.normalMap, normalScale: n(0.6) }), 0.5, 0.52, 0, 0.11), 0.75);
-  addMat('carAlloy', std({ roughness: 0.28, metalness: 0.82 }), 1.15);
+  addMat('carPaint', dusty(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.15, clearcoat: 0.85, clearcoatRoughness: 0.14 }), 0.34, 0.74, 0.34, 0.03), 1.15);
+  addMat('carPlast', dusty(std({ roughness: 0.86, metalness: 0, normalMap: P.normalMap, normalScale: n(0.9) }), 0.3, 0.7, 0.3, 0.04), 0.9);
+  addMat('carRub', dusty(std({ roughness: 0.92, metalness: 0, normalMap: P.normalMap, normalScale: n(0.6) }), 0.5, 0.52, 0, 0.11), 0.75);
+  addMat('carAlloy', std({ roughness: 0.28, metalness: 0.8 }), 1.15);
   addMat('carMir', std({ roughness: 0.03, metalness: 1 }), 1.25);
-  addMat('carGlass', std({ roughness: 0.04, metalness: 0.85, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }), 1.4);
+  addMat('carGlass', std({ roughness: 0.08, metalness: 0.85, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }), 1.4);
   addMat('carInt', cab(std({ roughness: 0.74, metalness: 0, normalMap: P.normalMap, normalScale: n(0.8), side: THREE.DoubleSide })), 1.15, env);
   addMat('carSeat', cab(std({ map: T$2.fabric.map, normalMap: T$2.fabric.normalMap, roughness: 0.92, metalness: 0 })), 1.05, env);
   addMat('lamps', new THREE.MeshBasicMaterial({ vertexColors: true }));
@@ -783,7 +786,7 @@ class Reseau {
   cadre(p) {
     const g = this.game, dd = g.hyper?.dedans || g.ags?.dedans || g.logi?.dedans || g.mb?.dedans || g.rec?.dedans || g.inc?.dedans || g.cen?.dedans || g.epu?.dedans || g.hop?.dedans || g.cas?.dedans || g.veto?.dedans || g.fab?.dedans; for (const [o, s, m] of this.lod || []) o.visible = H2$1(s.center.x - p.x, s.center.z - p.z) - s.radius < (dd ? Math.min(m, 110) : m);
     for (const c of g.ctxs) { const d = H2$1(c.zone.x - p.x, c.zone.z - p.z) - c.zone.r; c.root.visible = d < (dd ? 120 : 340) && !(g.btq?.dedans ? c.lot.id !== 'mode' && c.lot.id !== 'custom' : c.cl); g.paysage?.loin(c, d > (c.lg ? 60 : 66)); }
-    for (const t of g.fleet) { const d = t === g.veh ? 0 : H2$1(t.x - p.x, t.z - p.z); if (d < 190 && !t.util && !t.chariot && !t.moto && t.m.root && t.m.body.parent === t.m.root) { g.paysage?.auto(t, d > (t.lg ? 46 : 52)); if (t.si) { t.si.visible = true; continue; } } else if (t.si) { t.si.visible = false; continue; } t.m.body.visible = d < 190; }
+    for (const t of g.fleet) { const d = t === g.veh ? 0 : H2$1(t.x - p.x, t.z - p.z); if (!t.enLot && !t.benne && !t.chariot && !t.moto && !t.engin && !t.vole && t.m.root && t.m.body.parent === t.m.root) { g.paysage?.auto(t, d > (t.lg ? 27 : 31), d < 190); continue; } t.m.body.visible = d < 190; }
   }
   actifs(p) { if (this.pa && H2$1(p.x - this.pa[0], p.z - this.pa[1]) < 24) return; this.pa = [p.x, p.z]; const g = this.game; this.Z ||= this.zones(); g.zones = g.zones.filter(z => !z.mur); for (const z of this.Z) if (H2$1(z.x - p.x, z.z - p.z) < 78 + z.r) g.zones.push(z); }
   zones() { return this.murs.map((w, i) => ({ id: 'mur' + i, mur: 1, x: w.x, z: w.z, rot: w.rot, cos: Math.cos(w.rot), sin: Math.sin(w.rot), acts: [], r: Math.max(...w.col.map(c => H2$1(c.x1, c.z1))) + 1.2, col: w.col.map(c => ({ on: true, ray: false, kind: 'dur', ...c })) })); }
@@ -921,7 +924,7 @@ function terrain(ctx, X, Z0) {
   const k = ctx.kit, W = 17, D = 29, Y = 0.07, w = 768, h = Math.round(768 * D / W), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), s = w / W, r = rnd(12); g.fillStyle = '#3d7a78'; g.fillRect(0, 0, w, h); g.translate(w / 2, h / 2); g.scale(s, s); const A = 7, B = 13; g.fillStyle = '#b3573a'; g.fillRect(-A, -B, 2 * A, 2 * B); g.strokeStyle = '#f3ede0'; g.lineWidth = 0.07; g.fillStyle = '#3d7a78'; for (const e of [-1, 1]) g.fillRect(-2.45, e > 0 ? B - 5.8 : -B, 4.9, 5.8); g.beginPath(); g.arc(0, 0, 1.8, 0, 7); g.fill(); g.strokeRect(-A, -B, 2 * A, 2 * B); g.beginPath(); g.moveTo(-A, 0); g.lineTo(A, 0); g.stroke(); g.beginPath(); g.arc(0, 0, 1.8, 0, 7); g.stroke();
   for (const e of [-1, 1]) { g.save(); g.scale(1, e); g.strokeRect(-2.45, B - 5.8, 4.9, 5.8); g.beginPath(); g.arc(0, B - 5.8, 1.8, Math.PI, 0); g.stroke(); g.setLineDash([0.3, 0.3]); g.beginPath(); g.arc(0, B - 5.8, 1.8, 0, Math.PI); g.stroke(); g.setLineDash([]); const a = Math.acos(6.2 / 6.6); g.beginPath(); g.moveTo(-6.2, B); g.lineTo(-6.2, B - 1.575 - 6.6 * Math.sin(a)); g.arc(0, B - 1.575, 6.6, Math.PI + a, -a); g.lineTo(6.2, B); g.stroke(); g.beginPath(); g.arc(0, B - 1.575, 1.25, Math.PI, 0); g.stroke(); for (const x of [-1, 1]) for (const d of [1.75, 2.6, 3.0, 3.9]) { g.beginPath(); g.moveTo(x * 2.45, B - d); g.lineTo(x * 2.62, B - d); g.stroke(); } g.restore(); }
   g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 9000; i++) { const v = r(); g.fillStyle = v < 0.5 ? `rgba(30,24,18,${r() * 0.1})` : `rgba(236,206,160,${r() * 0.13})`; g.fillRect(r() * w, r() * h, 1 + r() * 2.4, 1 + r() * 2.4); } for (let i = 0; i < 46; i++) { const x = r() * w, y = r() < 0.5 ? r() * 90 : h - r() * 90, R = 30 + r() * 90, G = g.createRadialGradient(x, y, 0, x, y, R); G.addColorStop(0, 'rgba(206,164,108,.26)'); G.addColorStop(1, 'rgba(206,164,108,0)'); g.fillStyle = G; g.fillRect(x - R, y - R, R * 2, R * 2); }
-  const pt = document.createElement('canvas'); pt.height = 512; pt.width = Math.round(512 * W / D); pt.getContext('2d').drawImage(c, 0, 0, pt.width, 512); c.width = c.height = 0; const t = new THREE.CanvasTexture(pt); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Q), lit({ map: t, roughness: 0.82, metalness: 0, normalMap: M('asphalt').normalMap, normalScale: new THREE.Vector2(0.12, 0.12) })); m.position.set(X, Y, Z0); m.receiveShadow = true; m.name = 'terrain_basket'; ctx.dyn.add(m); k.solid(X, -0.3, Z0, W, 0.3 + Y, D); cote(k, [[X - W / 2, Z0 - D / 2], [X + W / 2, Z0 - D / 2], [X + W / 2, Z0 + D / 2], [X - W / 2, Z0 + D / 2], [X - W / 2, Z0 - D / 2]], 0.085, 0.14);
+  const pt = document.createElement('canvas'); pt.height = 512; pt.width = Math.round(512 * W / D); pt.getContext('2d').drawImage(c, 0, 0, pt.width, 512); c.width = c.height = 0; const t = new THREE.CanvasTexture(pt); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Q), lit({ map: t, roughness: 0.82, metalness: 0, normalMap: M('asphalt').normalMap, normalScale: new THREE.Vector2(0.12, 0.12) })); m.position.set(X, Y, Z0); m.receiveShadow = true; m.name = 'terrain_basket'; ctx.dyn.add(m); k.solid(X, -0.3, Z0, W, 0.3 + Y, D); cote(k, [[X - W / 2, Z0 - D / 2], [X + W / 2, Z0 - D / 2], [X + W / 2, Z0 + D / 2], [X - W / 2, Z0 + D / 2], [X - W / 2, Z0 - D / 2]], 0.085, 0.14);
   const pl = slot('panier', 230, 134, (q, a, b) => { q.fillStyle = '#f5f3ea'; q.fillRect(0, 0, a, b); q.strokeStyle = '#23272a'; q.lineWidth = 7; q.strokeRect(4, 4, a - 8, b - 8); q.strokeStyle = '#c3301f'; q.lineWidth = 7; q.strokeRect(a / 2 - 38, b - 78, 76, 58); });
   for (const e of [-1, 1]) k.at(X, Y, Z0 + e * 13, e > 0 ? Math.PI : 0, () => {
     k.cyl('metal', 0, 0, -0.95, 0.11, 0.095, 2.75, 14, '#2f4a63'); k.cyl('concrete', 0, 0, -0.95, 0.24, 0.2, 0.08, 14, '#bfb4a0'); k.cyl('gloss', 0, 0.09, -0.95, 0.165, 0.16, 1.7, 16, '#2f5f8f'); for (const y of [0.09, 1.76]) k.cyl('gloss', 0, y, -0.95, 0.172, 0.172, 0.04, 16, '#e9e4d6'); k.solid(0, 0, -0.95, 0.32, 3, 0.32, { ray: false });
@@ -1778,7 +1781,7 @@ const BTN = [
 function infotainment(game, w, h, sans4x4) {
   const BT = sans4x4 ? BTN.slice(1) : BTN, nb = BT.length;
   const cv = document.createElement('canvas'); const ech = taille(cv, W$1, H), g = cv.getContext('2d', { alpha: false }), tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = Math.min(8, game.renderer.capabilities.getMaxAnisotropy());
+  tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = Math.min(4, game.renderer.capabilities.getMaxAnisotropy());
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: tex, emissiveIntensity: 1.45, roughness: 0.55, metalness: 0 })); mesh.name = 'ecran_gps';
   const tx = (s, x, y, px, c, a = 'left', wt = 600, max) => { g.font = `${wt} ${px}px ${FONT}`; g.textAlign = a; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, x, y, max); }, box = (x, y, a, b, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, a, b, r); g.fill(); };
   const BD = 96, map = t => {
@@ -2203,4 +2206,4 @@ class InteractionRegistry {
   }
 }
 
-export { Activities, BL$1 as BLANC, CAB, CARTONS, CV, Coffee, DRINKS, EXTRAS, Economy, FONT, FOOD, G, GROUPES, Gps, H2$2 as H2, HOLD, Hand, Hose, InteractionRegistry, Kit, M, Reseau, Route, NOMS, NX, NY, NZ, PB, PRODUCTS, SUB, Shopping, Sound, T$1 as T, TAILLES, TANKS, TILE, X0, Y0, Z0, ac, addMat, affiche, aim, armchair, barrel, bin, buildEnvironment, caisseCarton, caisson, carMats, carton, clarte, coffeeTable, computer, crate, desk, door, ecranNav, euro, extincteur, fence, finir, flag, fridge, fuelSystem, furn, gable, gondola, gutter, hip, hitPoint, infotainment, initMaterials, irot, lamp, letters, lit, lotTransform, mailbox, macroTex, mat4, nozzle, officeChair, panel, panneau, parapet, parc, phone, planche, plate, plaque, poignee, polygones, porte, productGroup, pump, reach, register, relief, rnd, rot, sbox, screen, seg7, setEnv, shape, shell, signaux, slabHit, slot, solve, sunDir, tag, terminal, text, tiroir, tiroirArr, toZone, tyres, vehicle, wallLamp, weathered, win, worldBounds, worldConfig };
+export { Activities, BL$1 as BLANC, CAB, CARTONS, CV, Coffee, DRINKS, EXTRAS, Economy, FONT, FOOD, G, GROUPES, Gps, H2$2 as H2, HOLD, Hand, Hose, InteractionRegistry, Kit, M, Reseau, Route, NOMS, NX, NY, NZ, PB, PRODUCTS, SUB, Shopping, Sound, T$1 as T, TAILLES, TANKS, TILE, X0, Y0, Z0, ac, addMat, affiche, aim, armchair, barrel, bin, buildEnvironment, caisseCarton, caisson, carMats, carton, clarte, coffeeTable, computer, crate, desk, door, ecranNav, euro, extincteur, fence, finir, flag, fridge, fuelSystem, furn, gable, gondola, gutter, hip, hitPoint, infotainment, initMaterials, irot, lamp, letters, lit, lotTransform, mailbox, macroTex, mat4, nozzle, officeChair, panel, panneau, parapet, parc, phone, planche, plate, plaque, poignee, polygones, porte, productGroup, pump, reach, register, relief, rnd, rot, sbox, screen, seg7, setEnv, changerEnv, LAMPES, shape, shell, signaux, slabHit, slot, solve, sunDir, tag, terminal, text, tiroir, tiroirArr, toZone, tyres, vehicle, wallLamp, weathered, win, worldBounds, worldConfig };

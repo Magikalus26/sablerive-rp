@@ -27,9 +27,14 @@ function cellules(p, seed, warp, w) {
 let ANISO = 4; const SOLS = new Set(['sand', 'asphalt', 'concrete', 'pave', 'floor', 'wood', 'plaster']);
 const texture = (d, nom, { srgb, rg } = {}) => { const t = new THREE.DataTexture(d, N, N, rg ? THREE.RGFormat : THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = SOLS.has(nom) ? ANISO : 1; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.name = nom; t.needsUpdate = true; return t; };
 
+function creuser(H, relief, R, S) {
+  const T = new Float32Array(NN), M = new Float32Array(NN), r = 6, w = 1 / (2 * r + 1); for (let y = 0; y < N; y++) { let s = 0; for (let x = -r; x <= r; x++) s += H[y * N + (x & K)]; for (let x = 0; x < N; x++) { T[y * N + x] = s * w; s += H[y * N + (x + r + 1 & K)] - H[y * N + (x - r & K)]; } } for (let x = 0; x < N; x++) { let s = 0; for (let y = -r; y <= r; y++) s += T[(y & K) * N + x]; for (let y = 0; y < N; y++) { M[y * N + x] = s * w; s += T[(y + r + 1 & K) * N + x] - T[(y - r & K) * N + x]; } }
+  for (let i = 0; i < NN; i++) R[i * S] = borne(1 - Math.max(0, M[i] - H[i]) * relief * 0.42) * 155 + 100;
+}
 function fabriquer(nom, [fn, relief, o = {}]) {
   const A = o.sansCouleur ? null : new Uint8Array(NN * 4), B = o.sansRelief ? null : new Uint8Array(NN * 4), H = new Float32Array(NN), v = [0, 0, 0, 0, 1, 0], R = o.rug === undefined ? new Uint8Array(NN * (o.metal ? 4 : 2)) : null, S = o.metal ? 4 : 2;
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { fn(v, i, x, y); const j = i * 4; if (A) { A[j] = borne(v[0]) * 255; A[j + 1] = borne(v[1]) * 255; A[j + 2] = borne(v[2]) * 255; A[j + 3] = 255; } H[i] = v[3]; if (R) { R[i * S] = 255; R[i * S + 1] = borne(v[4]) * 255; if (o.metal) { R[i * S + 2] = borne(v[5]) * 255; R[i * S + 3] = 255; } } }
+  if (R) creuser(H, relief, R, S);
   if (B) for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { const g = x - 1 & K, d = x + 1 & K, h = (y - 1 & K) * N, b = (y + 1 & K) * N, l = y * N, dx = (H[l + g] - H[l + d]) * relief, dy = (H[h + x] - H[b + x]) * relief, q = 127.5 / Math.hypot(dx, dy, 1), j = i * 4; B[j] = 127.5 + dx * q; B[j + 1] = 127.5 + dy * q; B[j + 2] = 127.5 + q; B[j + 3] = 255; }
   return { map: A && texture(A, nom, { srgb: true }), normalMap: B && texture(B, nom), roughnessMap: R && texture(R, nom, { rg: !o.metal }), metalnessMap: null, rug: o.rug ?? 1, met: o.met ?? 0, metal: !!o.metal };
 }
@@ -104,7 +109,7 @@ function finition(nom) {
 const vide = new THREE.DataTexture(new Uint8Array([176, 160, 0, 255]), 1, 1, THREE.RGBAFormat); vide.needsUpdate = true;
 const U = { uMacro: { value: null }, uChamp: { value: vide }, uCadre: { value: new THREE.Vector4(0, 0, 1e-6, 1e-6) } };
 
-const pbr = (nom, o = {}) => { const s = CACHE[nom]; return new THREE.MeshStandardMaterial({ ...(s.map ? { map: s.map } : {}), normalMap: s.normalMap, ...(s.roughnessMap ? { roughnessMap: s.roughnessMap, roughness: 1 } : { roughness: s.rug }), ...(s.metal ? { metalnessMap: s.roughnessMap, metalness: 1 } : { metalness: s.met }), vertexColors: true, ...o }); };
+const pbr = (nom, o = {}) => { const s = CACHE[nom], m = new THREE.MeshStandardMaterial({ ...(s.map ? { map: s.map } : {}), normalMap: s.normalMap, ...(s.roughnessMap ? { roughnessMap: s.roughnessMap, roughness: 1 } : { roughness: s.rug }), ...(s.metal ? { metalnessMap: s.roughnessMap, metalness: 1 } : { metalness: s.met }), vertexColors: true, ...o }); if (s.roughnessMap && m.roughnessMap === s.roughnessMap) m.defines = { ...m.defines, ORM: '' }; return m; };
 
 const VERTEX = s => s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wq = vec4( transformed, 1.0 );
@@ -147,7 +152,7 @@ function solSansMotif(m, type) {
       .replace('#include <color_fragment>', `#include <color_fragment>${S.couleur}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
       #ifdef USE_ROUGHNESSMAP
-        roughnessFactor *= textureGrad( roughnessMap, su, dFdx( vMapUv ), dFdy( vMapUv ) ).g;
+        vec4 texelRoughness = textureGrad( roughnessMap, su, dFdx( vMapUv ), dFdy( vMapUv ) ); roughnessFactor *= texelRoughness.g;
       #endif
       ${S.rug}`)
       .replace('#include <normal_fragment_maps>', 'nn.xy *= normalScale * rel; normal = normalize( tbn * nn );');

@@ -136,7 +136,7 @@ function sieges(o) {
   if (!or) { for (const z of [-0.68, 0.68]) { A.box('carSeat', -0.715, 0.625, z, 0.43, 0.166, 0.13, b, { b: 0.05 }); A.box('carSeat', -0.912, 0.75, z, 0.115, 0.58, 0.13, b, { rz: 0.12, b: 0.045 }); } A.box('carSeat', -0.905, 0.76, 0, 0.11, 0.5, 0.22, b, { rz: 0.12, b: 0.03 }); } for (const z of [-0.6, -0.13, 0.13, 0.6]) { pq(-0.72, 0.781, z, 0.34, 0.003, 0.005); pq(-0.861, 0.79, z, 0.004, 0.48, 0.005, { rz: 0.12 }); } return [A, C];
 }
 
-const FL = () => { if (FL.t) return FL.t; const c = cuv(2048, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 2; i++) { g.font = '900 60px "Arial Black",Arial,sans-serif'; g.fillText('SABLERIVE', w * (0.14 + i * 0.5), h / 2 + 4, 430); g.font = '900 38px Arial,sans-serif'; g.fillText('A/T  SPORT', w * (0.37 + i * 0.5), h / 2 + 3, 260); } }); FL.t = new THREE.CanvasTexture(c); FL.t.colorSpace = THREE.SRGBColorSpace; FL.t.anisotropy = 8; FL.t.wrapS = THREE.RepeatWrapping; return FL.t; };
+const FL = () => { if (FL.t) return FL.t; const c = cuv(2048, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 2; i++) { g.font = '900 60px "Arial Black",Arial,sans-serif'; g.fillText('SABLERIVE', w * (0.14 + i * 0.5), h / 2 + 4, 430); g.font = '900 38px Arial,sans-serif'; g.fillText('A/T  SPORT', w * (0.37 + i * 0.5), h / 2 + 3, 260); } }); FL.t = new THREE.CanvasTexture(c); FL.t.colorSpace = THREE.SRGBColorSpace; FL.t.anisotropy = 4; FL.t.wrapS = THREE.RepeatWrapping; return FL.t; };
 
 class Perso {
   constructor(m) {
@@ -1279,7 +1279,7 @@ class Utilitaire extends Fourgon {
 const PRES$1 = 7.6;
 class Flotte {
   constructor(game, L) {
-    this.game = game; this.L = L; this.I = {}; this.t = 0; for (const k of Object.keys(LIVREES)) { const n = L.filter(v => v.util === k).length; if (!n) continue; this.I[k] = this.loin(k).map(m => { const q = new THREE.InstancedMesh(m.geometry, m.material, n); q.count = 0; q.frustumCulled = false; q.castShadow = /Paint|Glass/.test(m.name); q.receiveShadow = !/lamps/.test(m.name); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (/Glass/.test(m.name)) q.renderOrder = 5; q.name = 'utilitaires_' + k; game.scene.add(q); return q; }); } for (const v of L) v.montre(false); this.maj(1);
+    this.game = game; this.L = L; this.I = {}; this.t = 0; for (const v of L) v.enLot = 1; for (const k of Object.keys(LIVREES)) { const n = L.filter(v => v.util === k).length; if (!n) continue; this.I[k] = this.loin(k).map(m => { const q = new THREE.InstancedMesh(m.geometry, m.material, n); q.count = 0; q.frustumCulled = false; q.castShadow = /Paint|Glass/.test(m.name); q.receiveShadow = !/lamps/.test(m.name); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (/Glass/.test(m.name)) q.renderOrder = 5; q.name = 'utilitaires_' + k; game.scene.add(q); return q; }); } for (const v of L) v.montre(false); this.maj(1);
   }
   loin(k) {
     const P = silhouette(LIVREES[k], DL), G = {}, pt = menu(k), D = pt ? CD : FD$1, s = pt ? KZ : 1, add = (m, g) => cumul(G, m, g);

@@ -84,7 +84,7 @@ function buildHelico() {
 const plaqueV = (K, P, t, c) => K.geo('carPaint', new THREE.ExtrudeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(...p))), { depth: t, bevelEnabled: false }), c, { z: -t / 2 });
 
 class Lointain {
-  constructor(game, L, nom, pres = 22, fin = 1) {
+  constructor(game, L, nom, pres = 16, fin = 1) {
     Object.assign(this, { game, L, p2: pres * pres, t: 0 }); const v = L[0], r = v.m.root, G = {}, N3 = new THREE.Matrix3(), I = new THREE.Matrix4(), T = new THREE.Matrix4(), O = new THREE.Vector3(), S = new THREE.Vector3(); r.updateMatrixWorld(true); I.copy(r.matrixWorld).invert();
     r.traverse(m => {
       if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.color) return; const n = m.material.name, g = m.geometry; if (!/^(carPaint|carPlast|carGlass|carAlloy|carRub|carMir|carSeat|lamps|gloss|metal|steel|flat|concrete)$/.test(n)) return; g.computeBoundingSphere(); if (g.boundingSphere.radius < 0.05) return; for (let q = m; q !== r; q = q.parent) if (!q.visible) return;
@@ -92,7 +92,7 @@ class Lointain {
       for (let i = 0; i < A.position.count; i++) { O.fromBufferAttribute(A.position, i).applyMatrix4(T); S.fromBufferAttribute(A.normal, i).applyMatrix3(N3).normalize(); a.p.push(O.x, O.y, O.z); a.n.push(S.x, S.y, S.z); a.u.push(A.uv ? A.uv.getX(i) : 0, A.uv ? A.uv.getY(i) : 0); a.c.push(A.color.getX(i), A.color.getY(i), A.color.getZ(i)); }
       const J = g.index?.array, nb = J ? J.length : A.position.count; for (let i = 0; i < nb; i++) a.i.push((J ? J[i] : i) + o);
     });
-    this.I = Object.entries(reduire(G, 0.05 * fin ** 0.25)).map(([n, a]) => { const g = new THREE.BufferGeometry(); for (const [k, t, w] of [['position', a.p, 3], ['normal', a.n, 3], ['uv', a.u, 2], ['color', a.c, 3], ['lp', a.p, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(t, w)); g.setIndex(a.i); let mt; r.traverse(m => { if (!mt && m.isMesh && m.material.name === n) mt = m.material; }); const q = new THREE.InstancedMesh(g, mt || this.fond(r), L.length); q.count = 0; q.boundingSphere = this.S ||= new THREE.Sphere(); q.castShadow = n === 'carPaint'; q.receiveShadow = n !== 'lamps'; if (n === 'carGlass') q.renderOrder = 5; q.name = 'lointain_' + nom; game.scene.add(q); return q; });
+    for (const q of L) q.enLot = 1; this.I = Object.entries(reduire(G, 0.042 * fin ** 0.25)).map(([n, a]) => { const g = new THREE.BufferGeometry(); for (const [k, t, w] of [['position', a.p, 3], ['normal', a.n, 3], ['uv', a.u, 2], ['color', a.c, 3], ['lp', a.p, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(t, w)); g.setIndex(a.i); let mt; r.traverse(m => { if (!mt && m.isMesh && m.material.name === n) mt = m.material; }); const q = new THREE.InstancedMesh(g, mt || this.fond(r), L.length); q.count = 0; q.boundingSphere = this.S ||= new THREE.Sphere(); q.castShadow = n === 'carPaint'; q.receiveShadow = n !== 'lamps'; if (n === 'carGlass') q.renderOrder = 5; q.name = 'lointain_' + nom; game.scene.add(q); return q; });
   }
   fond(r) { let m; r.traverse(q => { if (!m && q.isMesh && /^car(Rub|Int|Paint)$/.test(q.material.name)) m = q.material; }); return m; }
   maj(dt) {

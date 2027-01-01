@@ -727,7 +727,7 @@ class Immo {
   coins(b) { const r = b.rot * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), w = b.w / 2, d = b.d / 2; return [[-w, d], [w, d], [w, -d], [-w, -d]].map(([x, z]) => [b.x + x * c + z * n, b.z - x * n + z * c]); }
 
   monde() {
-    const g = this.game, RS = g.reseau, cv = document.createElement('canvas'), tex = this.tex = new THREE.CanvasTexture(cv), k = new Kit(), Z = { id: 'immo', x: 0, z: 0, rot: 0, cos: 1, sin: 0, acts: [], col: k.col, r: 1e9 }; cv.width = 1280; cv.height = 640; this.cv = cv; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const g = this.game, RS = g.reseau, cv = document.createElement('canvas'), tex = this.tex = new THREE.CanvasTexture(cv), k = new Kit(), Z = { id: 'immo', x: 0, z: 0, rot: 0, cos: 1, sin: 0, acts: [], col: k.col, r: 1e9 }; cv.width = 1280; cv.height = 640; this.cv = cv; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     addMat('panneau', lit({ map: tex, vertexColors: true, roughness: 0.62, metalness: 0 })); this.lots = {}; this.portes = {}; const pieux = [], bornes = [], pots = [], cadres = [], L = [], U = i => ({ u0: ((i % 5) * 256 + 2) / 1280, u1: ((i % 5) * 256 + 254) / 1280, v1: 1 - ((i / 5 | 0) * 160 + 2) / 640, v0: 1 - ((i / 5 | 0) * 160 + 158) / 640 });
     this.cl = []; this.biens.forEach((b, i) => {
       const l0 = L.length; let x, z, r; const T = b.genre === 'terrain', w = T ? 1.12 : 0.72, h = w * 0.62, y = T ? 0.98 : 0.92;
