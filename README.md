@@ -39,6 +39,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `pawnShop.js` | Pawn Shop : 28 objets d’occasion en vitrine, expertise, négociation, vente, prêt sur gage, réserve et coffre-fort |
 | `secondHandStore.js` | Seconde Main : vêtements, livres, déco et meubles à petit prix, dépôt, dons, réputation, atelier de tri et reprise à l’usine de recyclage |
 | `residentialDistrict.js` | Quartier résidentiel : 10 maisons, 4 petits immeubles, 3 grands immeubles à ascenseur, logements à acheter ou à louer, affichage par étage |
+| `jobNetwork.js` | Réseau Inter-Métiers : contrats entre bâtiments, cargaisons, GPS retrait puis destination, choix du site de vidage, urgences conjointes, ressources partagées |
 | `saveSystem.js` | Sauvegarde automatique et manuelle, export, import, migration (`migrateSave`) |
 | `main.js` | Boucle de jeu, chargement et libération de la mémoire selon la distance |
 | `lib/` | Three.js r180 (licence MIT) |

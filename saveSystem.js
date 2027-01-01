@@ -1,4 +1,4 @@
-export const SAVE_VERSION = 16, SAVE_KEY = 'sablerive_rp_save_v1';
+export const SAVE_VERSION = 17, SAVE_KEY = 'sablerive_rp_save_v1';
 const JEU = 'sablerive-rp', SECOURS = SAVE_KEY + '_secours', ANCIENNE = 'sablerive-1', J = 1440, MAX = 4e6;
 
 const SECTIONS = {
@@ -21,11 +21,12 @@ const SECTIONS = {
   pawn: { paw: 'object' },
   occasion: { occ: 'object' },
   residences: { res: 'object' },
-  semiconducteurs: { fab: 'object' }
+  semiconducteurs: { fab: 'object' },
+  reseau: { net: 'object' }
 };
 const DEFAUTS = {
   temps: () => ({ t: 480 }), economie: () => ({ money: 150, job: 'aucune', fuelDue: {}, log: [], done: 0 }), personnage: () => ({}),
-  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), recyclage: () => ({ rec: {} }), incineration: () => ({ inc: {} }), centrale: () => ({ cen: {} }), epuration: () => ({ epu: {} }), hopital: () => ({ hop: {} }), caserne: () => ({ cas: {} }), veterinaire: () => ({ vet: {} }), pawn: () => ({ paw: {} }), occasion: () => ({ occ: {} }), residences: () => ({ res: { l: {} } }), semiconducteurs: () => ({ fab: {} }), autres: () => ({})
+  immobilier: () => ({ b: {}, fin: {}, notes: [], nl: 0 }), vehicules: () => ({}), objets: () => ({ inv: {} }), lieux: () => ({}), mobilier: () => ({ mb: { n: 0, l: [], p: [] } }), construction: () => ({ cons: { p: {}, m: [], t: {} } }), proprete: () => ({ om: { v: {}, n: 0, g: 0 } }), decharge: () => ({ dech: { t: 0, n: 0, g: 0, p: [] } }), recyclage: () => ({ rec: {} }), incineration: () => ({ inc: {} }), centrale: () => ({ cen: {} }), epuration: () => ({ epu: {} }), hopital: () => ({ hop: {} }), caserne: () => ({ cas: {} }), veterinaire: () => ({ vet: {} }), pawn: () => ({ paw: {} }), occasion: () => ({ occ: {} }), residences: () => ({ res: { l: {} } }), semiconducteurs: () => ({ fab: {} }), reseau: () => ({ net: {} }), autres: () => ({})
 };
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v), deux = v => String(v).padStart(2, '0');
 const type = (v, t) => t === 'any' ? v !== undefined : t === 'array' ? Array.isArray(v) : t === 'object' ? objet(v) : t === 'number' ? Number.isFinite(v) : typeof v === t;
@@ -42,10 +43,16 @@ export function versEtat(d) {
   s.immo = { ...d.immobilier, t: d.temps.t }; const L = d.residences?.res?.l || {}; s.immo.b = { ...s.immo.b }; for (const id in L) { const q = L[id]; if (q.statut === 'achete') s.immo.b[id] = { s: 'p', d: q.debut }; else if (q.statut === 'loue') s.immo.b[id] = { s: 'l', d: q.debut, f: q.fin, av: q.av }; } return s;
 }
 
-const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }), 5: d => ({ ...d, saveVersion: 6, recyclage: { rec: {} } }), 6: d => ({ ...d, saveVersion: 7, incineration: { inc: {} } }), 7: d => ({ ...d, saveVersion: 8, centrale: { cen: {} } }), 8: d => ({ ...d, saveVersion: 9, epuration: { epu: {} } }), 9: d => ({ ...d, saveVersion: 10, hopital: { hop: {} } }), 10: d => ({ ...d, saveVersion: 11, caserne: { cas: {} } }), 11: d => ({ ...d, saveVersion: 12, veterinaire: { vet: {} } }), 12: d => ({ ...d, saveVersion: 13, pawn: { paw: {} } }), 13: d => ({ ...d, saveVersion: 14, occasion: { occ: {} } }), 14: d => ({ ...d, saveVersion: 15, residences: { res: { l: {} } } }), 15: d => ({ ...d, saveVersion: 16, semiconducteurs: { fab: {} } }) };
+const MIGRATIONS = { 0: d => versSauvegarde(d), 1: d => ({ ...d, saveVersion: 2, mobilier: { mb: { n: 0, l: [], p: [] } } }), 2: d => ({ ...d, saveVersion: 3, construction: { cons: { p: {}, m: [], t: {} } } }), 3: d => ({ ...d, saveVersion: 4, proprete: { om: { v: {}, n: 0, g: 0 } } }), 4: d => ({ ...d, saveVersion: 5, decharge: { dech: { t: 0, n: 0, g: 0, p: [] } } }), 5: d => ({ ...d, saveVersion: 6, recyclage: { rec: {} } }), 6: d => ({ ...d, saveVersion: 7, incineration: { inc: {} } }), 7: d => ({ ...d, saveVersion: 8, centrale: { cen: {} } }), 8: d => ({ ...d, saveVersion: 9, epuration: { epu: {} } }), 9: d => ({ ...d, saveVersion: 10, hopital: { hop: {} } }), 10: d => ({ ...d, saveVersion: 11, caserne: { cas: {} } }), 11: d => ({ ...d, saveVersion: 12, veterinaire: { vet: {} } }), 12: d => ({ ...d, saveVersion: 13, pawn: { paw: {} } }), 13: d => ({ ...d, saveVersion: 14, occasion: { occ: {} } }), 14: d => ({ ...d, saveVersion: 15, residences: { res: { l: {} } } }), 15: d => ({ ...d, saveVersion: 16, semiconducteurs: { fab: {} } }), 16: d => ({ ...d, saveVersion: 17, reseau: { net: {} } }) };
 function puces(e) {
   const o = objet(e) ? e : {}, n = (v, m, d = 0) => Number.isFinite(v) ? Math.max(0, Math.min(m, v)) : d, ent = (v, m, d) => Math.floor(n(v, m, d)), r = {}; if (!Object.keys(o).length) return r; r.m = Object.fromEntries(['si', 've', 'cu', 're'].map(k => [k, ent(objet(o.m) ? o.m[k] : undefined, 60, 40)])); r.e = [['si'], ['w', 're'], ['g', 'cu'], ['t']].map((L, i) => Object.fromEntries(L.map(k => [k, ent(Array.isArray(o.e) && objet(o.e[i]) ? o.e[i][k] : 0, 5)]))); r.o = [0, 1, 2, 3].map(i => ent(o.o?.[i], 3)); r.p = [0, 1, 2, 3].map(i => Number.isFinite(o.p?.[i]) && o.p[i] >= 0 ? Math.min(1, Math.round(o.p[i] * 1000) / 1000) : -1); r.c = [0, 1, 2, 3, 4].map(i => o.c?.[i] ? 1 : 0); r.T = (Array.isArray(o.T) ? o.T : []).filter(t => Array.isArray(t) && /^(si|ve|cu|re|w|g|t|c)$/.test(t[0]) && Number.isFinite(t[1])).slice(0, 18).map(t => [t[0], Math.round(Math.max(0, t[1]) * 100) / 100]);
   r.a = ent(o.a, 2); r.q = ent(o.q, 8); r.n = ent(o.n, 8); r.f = o.f ? 1 : 0; r.s = /^(si|ve|cu|re)$/.test(o.s || '') ? o.s : 'si'; r.pal = ent(o.pal, 99); for (const k of ['g', 'v', 'nb', 'np']) r[k] = n(o[k], 1e9); r.h = (Array.isArray(o.h) ? o.h : []).filter(Number.isFinite).slice(-24); return r;
+}
+function contrats(e) {
+  const o = objet(e) ? e : {}, n = (v, m) => Number.isFinite(v) ? Math.round(Math.max(0, Math.min(m, v)) * 100) / 100 : 0, lieu = v => typeof v === 'string' && /^(h:[a-z0-9_]+|[a-z]+)$/.test(v), T = /^(med|vet|feu|mat|div|dom|puc|bal|bou|tou|urg|ani)$/, fini = (q, L) => L.every(k => Number.isFinite(q[k])), r = { v: /^(dech|rec|inc)$/.test(o.v || '') ? o.v : 'dech', c: null, o: {}, e: {} }; for (const k of ['l', 'tr', 'ti', 'td', 'u', 'g']) r[k] = n(o[k], 1e9);
+  if (objet(o.r)) r.r = Object.fromEntries(['hop', 'vet', 'cas', 'mat', 'occ'].filter(k => Number.isFinite(o.r[k])).map(k => [k, n(o.r[k], 100)])); if (objet(o.s)) r.s = Object.fromEntries(['mw', 'q', 'pal', 'kg'].map(k => [k, n(o.s[k], 1e9)])); for (const k of ['urg', 'ani']) if (objet(o.e) && Number.isFinite(o.e[k])) r.e[k] = o.e[k];
+  const bon = (t, q) => t === 'tou' ? typeof q.i === 'string' : /^(urg|ani)$/.test(t) ? fini(q, ['x', 'z', ...(t === 'urg' ? ['px', 'pz'] : [])]) : lieu(q.a) && (t !== 'bal' || /^[cpm]$/.test(q.q || '')); for (const t in objet(o.o) ? o.o : {}) { const q = o.o[t]; if (T.test(t) && objet(q) && bon(t, q) && (/^(tou|urg|ani|bou)$/.test(t) || Number.isFinite(q.n))) r.o[t] = { ...q }; }
+  const c = o.c; if (objet(c) && T.test(c.t || '') && fini(c, ['et', 'l', 'p', 'n']) && bon(c.t, c) && (/^(tou|urg|ani)$/.test(c.t) || lieu(c.de)) && (!/^(urg|ani)$/.test(c.t) || Number.isFinite(c.c0))) { r.c = { ...c, et: c.et === 2 ? 2 : 1, n: n(c.n, 12), l: n(c.l, 12), p: n(c.p, 5000) }; if (c.t === 'bou') r.c.kg = n(c.kg, 2400); if (c.t === 'urg' && c.et === 2 && !Number.isFinite(c.h0)) r.c = null; } return r;
 }
 const LOGEMENT = /^(maison|immeuble)_[a-z0-9_]+$/;
 function logements(e) {
@@ -77,7 +84,7 @@ function four(e) {
 }
 function usine(e) {
   const o = objet(e) ? { ...e } : {}, n = (v, m) => Number.isFinite(v) ? Math.round(Math.max(0, Math.min(m, v)) * 100) / 100 : 0; for (const [k, L, m] of [['q', 'cpmr', 16000], ['j', 'cpm', 100], ['t', 'cpm', 1e9], ['b', 'cpm', 1e6]]) if (objet(o[k])) o[k] = Object.fromEntries([...L].map(c => [c, n(o[k][c], m)])); else delete o[k];
-  for (const k of ['g', 'v']) if (o[k] !== undefined) o[k] = n(o[k], 1e9); if (!/^[cpm]$/.test(o.c || '')) o.c = null; if (!/^(entrepot|semi)$/.test(o.d || '')) delete o.d; o.a = o.a ? 1 : 0; return o;
+  for (const k of ['g', 'v']) if (o[k] !== undefined) o[k] = n(o[k], 1e9); if (!/^[cpm]$/.test(o.c || '')) o.c = null; if (!/^(entrepot|semi|materiaux)$/.test(o.d || '')) delete o.d; o.a = o.a ? 1 : 0; return o;
 }
 function bennes(e) {
   const o = objet(e) ? { ...e } : {}, n = (v, m = 1e9) => Number.isFinite(v) ? Math.max(0, Math.min(m, v)) : 0; o.t = n(o.t); o.n = n(o.n); o.g = n(o.g); if (Array.isArray(o.b) && o.b.length === 8) o.b = o.b.map(v => Math.round(n(v, 100) * 100) / 100); else delete o.b; if (o.f !== undefined) o.f = n(o.f, 100); if (!objet(o.eng) || !['x', 'y', 'z', 'yaw', 'fuel'].every(k => Number.isFinite(o.eng[k]))) delete o.eng;
@@ -85,14 +92,14 @@ function bennes(e) {
 }
 const CAMIONS = Array.from({ length: 8 }, (_, i) => 'CP' + (i + 1));
 function camions(om) {
-  const o = objet(om) ? { ...om } : {}, v = {}, n = x => Number.isFinite(x), pc = x => n(x) ? Math.max(0, Math.min(100, x)) : 0; for (const id of CAMIONS) { const e = objet(o.v) && o.v[id]; if (objet(e) && ['x', 'y', 'z', 'yaw', 'fuel'].every(k => n(e[k]))) v[id] = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, fuel: Math.max(0, e.fuel), b: pc(e.b), t: pc(e.t) }; }
+  const o = objet(om) ? { ...om } : {}, v = {}, n = x => Number.isFinite(x), pc = x => n(x) ? Math.max(0, Math.min(100, x)) : 0; for (const id of CAMIONS) { const e = objet(o.v) && o.v[id]; if (objet(e) && ['x', 'y', 'z', 'yaw', 'fuel'].every(k => n(e[k]))) v[id] = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, fuel: Math.max(0, e.fuel), b: pc(e.b), t: pc(e.t), ...(n(e.r) ? { r: Math.max(0, Math.min(1, e.r)) } : {}) }; }
   o.v = v; o.n = n(o.n) ? o.n : 0; o.g = n(o.g) ? o.g : 0; if (o.t && !(objet(o.t) && typeof o.t.id === 'string' && Array.isArray(o.t.p))) delete o.t; return o;
 }
 export function migrateSave(data) {
   let d = data, v = Number.isInteger(d.saveVersion) ? d.saveVersion : 0; while (v < SAVE_VERSION) { d = MIGRATIONS[v](d); v++; }
   d = { ...d, saveVersion: SAVE_VERSION }; for (const n in DEFAUTS) d[n] = { ...DEFAUTS[n](), ...(objet(d[n]) ? d[n] : {}) };
   if (!type(d.temps.t, 'number') || d.temps.t < 0) d.temps.t = 480; Object.assign(d.temps, instant(d.temps.t));
-  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); d.recyclage.rec = usine(d.recyclage.rec); d.incineration.inc = four(d.incineration.inc); d.centrale.cen = reseau(d.centrale.cen); d.epuration.epu = eaux(d.epuration.epu); d.hopital.hop = soins(d.hopital.hop); d.caserne.cas = secours(d.caserne.cas); d.veterinaire.vet = clinique(d.veterinaire.vet); d.pawn.paw = gages(d.pawn.paw); d.occasion.occ = occasion(d.occasion.occ); d.residences.res = logements(d.residences.res); d.semiconducteurs.fab = puces(d.semiconducteurs.fab); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
+  d.proprete.om = camions(d.proprete.om); d.decharge.dech = bennes(d.decharge.dech); d.recyclage.rec = usine(d.recyclage.rec); d.incineration.inc = four(d.incineration.inc); d.centrale.cen = reseau(d.centrale.cen); d.epuration.epu = eaux(d.epuration.epu); d.hopital.hop = soins(d.hopital.hop); d.caserne.cas = secours(d.caserne.cas); d.veterinaire.vet = clinique(d.veterinaire.vet); d.pawn.paw = gages(d.pawn.paw); d.occasion.occ = occasion(d.occasion.occ); d.residences.res = logements(d.residences.res); d.semiconducteurs.fab = puces(d.semiconducteurs.fab); d.reseau.net = contrats(d.reseau.net); const D = DEFAUTS.immobilier(); for (const k in D) if (typeof d.immobilier[k] !== typeof D[k] || Array.isArray(d.immobilier[k]) !== Array.isArray(D[k]) || d.immobilier[k] === null) d.immobilier[k] = D[k];
   return d;
 }
 export function verifier(txt) {

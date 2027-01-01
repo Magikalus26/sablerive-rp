@@ -118,7 +118,7 @@ buildingTypes.pawn = pawn;
 const DUREE = 3 * J, FRAIS = 1.15, CAISSE = 1800, MAXG = 8, ETATS = [['Neuf', 1], ['Très bon état', 0.9], ['Bon état', 0.78], ['Usé', 0.62]];
 const VAL = { outils: 45, caisse: 9, bidon: 12, malle: 28, planche: 16, cBoisson: 8, cSnack: 8, cHuile: 9, packEau: 4, bac: 8, mallette: 38, cric: 55, croix: 14, bidonVide: 6, diable: 48, pneu: 32 };
 const MOTS = [[/t[ée]l[ée]vis|ordinateur|[ée]cran|console/, 60], [/radio|enceinte|cafeti[èe]re|micro-ondes|grille-pain|mixeur|robot/, 28], [/tableau|miroir|cadre/, 22], [/lingot|coffre/, 40], [/lampe|vase|horloge|pendule|statue/, 16], [/livre|magazine|mug|tasse|verre|assiette|bol|couteau|fourchette|cuill|stylo|carnet|journal/, 3], [/perceuse|marteau|cl[ée]|mallette|outil|scie|pince/, 18], [/guitare|ballon|casque|jumelles/, 24], [/st[ée]thoscope|trousse|microscope/, 14]];
-const REFUS = /^(gobelet|boule|colis|lcolis|sacOM|panier|panierH|sacM|brochure|catalogue)$|^bal[CPM]$|^pal|^sem[A-Z]/;
+const REFUS = /^(gobelet|boule|colis|lcolis|sacOM|panier|panierH|sacM|brochure|catalogue)$|^bal[CPM]$|^pal|^sem[A-Z]|^net[A-Z]/;
 
 class PawnShop {
   constructor(game, ctx) {

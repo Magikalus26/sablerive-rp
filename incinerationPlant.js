@@ -155,6 +155,7 @@ class Incineration {
   verser(s, dq) { this.ajoute(s.x + (Math.random() - 0.5) * 2, dq * KG); }
   recevoir() { this.sale = 1; }
   get prime() { return 0.4; }
+  get quai() { return this.W(BX[1], ZF + 9); }
   apport(kg) { return this.ajoute(FR.x0 + Math.random() * 26, kg); }
   acceptable(o) { return jetable(o) && !/^bal[CPM]$/.test(o.k || ''); }
   charges(v) { return this.game.cargo.items.filter(o => o.car === v && o.st === 'on' && this.acceptable(o)); }
