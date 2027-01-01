@@ -29,9 +29,18 @@ class Qualite {
   retour(refaire) { this.perdu = false; refaire(); this.game.shadowDirty = true; if (this.game.fusion) this.game.fusion.c.set(1e9, 0, 0); this.reprendre(); this.game.toast('Affichage 3D rétabli.'); }
 }
 
-const BRUME = [170, 300];
+const BRUME = [170, 300], TORCHE = new Float32Array(4);
 function preparerShaders() {
   const C = THREE.ShaderChunk;
+  for (const k of ['standard', 'physical']) THREE.ShaderLib[k].uniforms.uTorche = { value: TORCHE };
+  C.lights_physical_pars_fragment = 'uniform vec4 uTorche;\n' + C.lights_physical_pars_fragment;
+  C.lights_fragment_end += `
+#ifdef STANDARD
+if ( uTorche.x > 0.0 ) {
+	vec3 tl = - vViewPosition - vec3( 0.05, -0.05, -0.55 ); float td = length( tl ), ti = smoothstep( 0.87, 0.965, dot( tl, vec3( 0.0, -0.0582, -0.9983 ) ) / max( td, 0.001 ) ) * smoothstep( 24.0, 9.0, td ) * smoothstep( 0.3, 0.9, td );
+	if ( ti > 0.0 ) reflectedLight.directDiffuse += vec3( 1.0, 0.94, 0.83 ) * ( uTorche.x * ti * max( dot( normal, - tl / td ), 0.0 ) * pow( td + 0.35, -1.25 ) ) * BRDF_Lambert( material.diffuseColor );
+}
+#endif`;
   C.metalnessmap_fragment = `float metalnessFactor = metalness;
 #ifdef USE_METALNESSMAP
 	#if defined( USE_ROUGHNESSMAP ) && defined( ORM )
@@ -56,4 +65,4 @@ ${C.aomap_fragment}
 #endif`;
 }
 
-export { BRUME, MODES, Qualite, preparerShaders };
+export { BRUME, MODES, Qualite, TORCHE, preparerShaders };

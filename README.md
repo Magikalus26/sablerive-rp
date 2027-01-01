@@ -43,6 +43,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `staticBatching.js` | Regroupe les décors fixes et les véhicules garés en quelques dessins, masque les petits détails lointains et les objets hors champ |
 | `vehicleMeshFactory.js` | Pièces communes des véhicules : tôles épaisses fermées, passages de roues, pneus et jantes, phares, calandres, rampes de gyrophares, dômes, modèles éloignés sans trou |
 | `jobNetwork.js` | Réseau Inter-Métiers : contrats entre bâtiments, cargaisons, GPS retrait puis destination, choix du site de vidage, urgences conjointes, ressources partagées |
+| `runtimeGuard.js` | Message court en cas d'erreur, de mémoire graphique perdue ou de partie coupée |
 | `physicalInventory.js` | Inventaire physique : main, poches, oreilles, sac à dos, portefeuille et clés, objets posés, jetés ou rangés au coffre |
 | `techCatalog.js` | 5 marques et 14 téléphones, 80 couleurs et 80 habillages de coque, protections d'écran, modèles 3D pliables |
 | `smartphoneSystem.js` | Téléphone tenu en main : états, boutons, écran tactile, applications, batterie, recharge, lampe |

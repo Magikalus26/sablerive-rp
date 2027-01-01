@@ -23,6 +23,7 @@ import { Fab, solFab } from './semiconductorFactory.js';
 import { PawnShop } from './pawnShop.js';
 import { SecondeMain } from './secondHandStore.js';
 import { Reseau } from './jobNetwork.js';
+import { GardeErreurs } from './runtimeGuard.js';
 import { Poches } from './physicalInventory.js';
 import { Smartphone } from './smartphoneSystem.js';
 import { TechStore } from './techStore.js';
@@ -64,7 +65,7 @@ const $ = i => document.getElementById(i), V = new THREE.Vector3();
 const sauve = new SaveSystem();
 const game = window.game = { sauve, cfg: worldConfig, zones: [], ctxs: [], audio: new Sound(), eco: new Economy(worldConfig, PRODUCTS, sauve.etat), shadowDirty: true, on: false, pad: { st: 0, th: 0, br: 0 }, fuels: [], fleet: [], chargers: [], get veh() { return this.fleet.find(t => t.seat) || null; } };
 
-sauve.attacher(game); game.solD = (x, z) => solDecharge(x, z) ?? solRecyclage(x, z) ?? solIncineration(x, z) ?? solCentrale(x, z) ?? solEpuration(x, z) ?? solHopital(x, z) ?? solCaserne(x, z) ?? solVeto(x, z) ?? solFab(x, z); game.guichet = guichet; game.extension = Extension;
+game.garde2 = new GardeErreurs(); sauve.attacher(game); game.solD = (x, z) => solDecharge(x, z) ?? solRecyclage(x, z) ?? solIncineration(x, z) ?? solCentrale(x, z) ?? solEpuration(x, z) ?? solHopital(x, z) ?? solCaserne(x, z) ?? solVeto(x, z) ?? solFab(x, z); game.guichet = guichet; game.extension = Extension;
 game.toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(game.tt); game.tt = setTimeout(() => e.classList.remove('on'), 3800); };
 game.addFlag = (c, ...p) => flag(game, c, ...p);
 game.addTerminal = (c, ...p) => terminal(game, c, ...p);
@@ -83,7 +84,7 @@ const scene = game.scene = new THREE.Scene(), cam = game.cam = new THREE.Perspec
 scene.fog = new THREE.FogExp2(0, worldConfig.fog.density); scene.fog.color.setRGB(...worldConfig.fog.color, THREE.LinearSRGBColorSpace);
 const size = () => { const w = innerWidth, h = innerHeight, dpr = game.qual.dpr; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h; const hf = 2 * Math.atan(Math.tan(31 * Math.PI / 180) * cam.aspect) * 180 / Math.PI; cam.fov = hf < 48 ? Math.min(80, 2 * Math.atan(Math.tan(24 * Math.PI / 180) / cam.aspect) * 180 / Math.PI) : 62; cam.updateProjectionMatrix(); if (game.cus?.on) game.cus.cadre(); if (game.dust) game.dust.uniforms.px.value = dpr * Math.min(w, h) / 390; };
 game.reg = new InteractionRegistry(game);
-$('c').addEventListener('webglcontextlost', e => { e.preventDefault(); game.qual.perte(); }); $('c').addEventListener('webglcontextrestored', () => game.qual.retour(() => { game.eclairer?.(1); last.set(1e9, 0, 0); }));
+$('c').addEventListener('webglcontextlost', e => { e.preventDefault(); game.garde2.perte(); game.qual.perte(); }); $('c').addEventListener('webglcontextrestored', () => game.garde2.retour() || game.qual.retour(() => { game.eclairer?.(1); last.set(1e9, 0, 0); }));
 
 const sd = sunDir(worldConfig), sun = new THREE.DirectionalLight('#ffcf98', 5.9), hemi = new THREE.HemisphereLight('#bcd9ff', '#d2a673', 0.5), SR = worldConfig.quality.shadowRange; game.soleil = sd; scene.add(hemi); sun.castShadow = true; sun.shadow.mapSize.set(worldConfig.quality.shadow, worldConfig.quality.shadow);
 Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 130 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 1.2; scene.add(sun, sun.target); game.sun = sun;
@@ -121,7 +122,7 @@ async function boot() {
   bar(0.96); await wait(); game.mem.trier(); sauve.demarrer(); matricesUtiles(scene); try { game.fusion = new Fusion(game); game.figes = new Figes(game); } catch (e) { console.error(e); } step(0); bar(1); document.body.classList.add('ready'); $('go').disabled = false; game.qual.lancer();
 }
 
-let ko = 0; const tourner = (dt, e) => { game.rdt = Math.min(0.2, e); try { step(dt); } catch (x) { if (ko++ < 5) console.error(x); } };
+let ko = 0; const tourner = (dt, e) => { game.rdt = Math.min(0.2, e); try { step(dt); } catch (x) { game.garde2.noter('jeu', x); if (ko++ < 400) try { cam.updateMatrixWorld(); R.render(scene, cam); } catch {} } };
 
 let T = 0, ai = 0, chk = 0, lodT = 0;
 const choose = () => { const C = game.cargo; if (game.reg.mv) return game.reg.putAct; const a = aim(game); if (C.held) { const w = game.hyper?.cible(); if (w && !(a?.sure?.() && a.ht < w.t + 0.4)) return C.hideGhost(), w.act; const u = game.coffee.target(); if (u && !(a?.sure?.() && a.ht < u.t)) return C.hideGhost(), u.act; const P = C.aimPut(); if (a && (a.sure?.() && a.ht <= P.t + 0.4 || a.hg < 0.1 && a.ht <= P.t + (a.prod ? 0.6 : 0.06))) return C.hideGhost(), a; return P.act; } const i = C.pick(); if (i && a?.P?.item && a.P.item === C.sel && a.hg < 0.1) return a; return i && (!a || a.soft?.() || a.hg > 0.1 || i.t <= a.ht + 0.25) ? game.mb ? game.mb.geste(i.act) : i.act : a; };
@@ -161,6 +162,6 @@ const LB = []; game.lache = () => { for (const f of LB) f(); }; const hold = (i,
 hold('v-up', v => game.pad.up = v ? 1 : 0); hold('v-dn', v => game.pad.dn = v ? 1 : 0); press('v-at', () => game.veh?.atterrir?.()); press('j-eau', () => game.veh?.arroser?.()); press('j-ech', () => game.veh?.deplier?.()); for (const [i, k, s] of [['pg', 'ca', 1], ['pd', 'ca', -1], ['lh', 'cl', 1], ['lb', 'cl', -1], ['dp', 'cd', 1], ['dm', 'cd', -1]]) hold('e-' + i, v => game.cas?.bras(k, v ? s : 0)); hold('gas', v => game.pad.th = v); hold('brk', v => game.pad.br = v); hold('k-horn', v => horn(!!v)); hold('fk-u', v => game.fk = v ? 1 : 0); hold('fk-d', v => game.fk = v ? -1 : 0); for (const k of ['lights', 'warn', 'hb', 'fx', 'tl', 'tr', 'vue', 'gyro', 'sirene', 'hayon']) press('k-' + k, () => game.veh?.toggle(k)); press('out', () => game.veh?.exit());
 { const w = $('whl'), n = w.querySelector('i'); let id = null; const mv = e => { const b = w.getBoundingClientRect(), v = Math.max(-1, Math.min(1, (e.clientX - b.left - b.width / 2) / (b.width / 2 - 26))); game.pad.st = Math.abs(v) < 0.07 ? 0 : Math.sign(v) * (0.18 + 0.82 * Math.abs(v)); n.style.transform = `translateX(${v * (b.width / 2 - 32)}px)`; }, up = e => { if (e.pointerId !== id) return; id = null; game.pad.st = 0; n.style.transform = ''; w.classList.remove('dn'); }; LB.push(() => up({ pointerId: id })); w.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); w.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (id !== null) return; id = e.pointerId; try { w.setPointerCapture(id); } catch {} w.classList.add('dn'); mv(e); }); w.addEventListener('pointermove', e => e.pointerId === id && mv(e)); for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(q, up); }
 press('use', use); press('tel', ph); press('bag', () => { if (!game.foc && !game.bl) game.cargo.bagNext(); }); press('rot', () => { if (game.qua && !game.cargo.held) { game.qua.use(); game.lab = game.wl = game.wt = null; ai = 1; return; } game.cargo.turn += Math.PI / 4; ai = 1; game.audio.tick(); }); press('back', () => game.focus(null)); press('sip', () => boire()); press('alt', alt); press('pli', () => { const w = game.ter; if (!w || game.cus.on || game.foc || game.veh) return; w.use(); game.lab = game.wl = game.wt = null; ai = 1; }); press('rl', () => game.reg.spin(1)); press('rr', () => game.reg.spin(-1));
-$('go').addEventListener('click', () => { if (game.on || $('go').disabled) return; game.on = game.ctl.on = true; game.audio.start(); document.body.classList.add('play'); const rep = sauve.bienvenue(); if (game.activities.job !== 'aucune') setTimeout(() => game.toast(game.activities.status()), rep ? 4200 : 0); setTimeout(() => document.body.classList.add('known'), 7000); });
+$('go').addEventListener('click', () => { if (game.on || $('go').disabled) return; game.on = game.ctl.on = true; game.audio.start(); game.garde2.commencer(); document.body.classList.add('play'); const rep = sauve.bienvenue(); if (game.activities.job !== 'aucune') setTimeout(() => game.toast(game.activities.status()), rep ? 4200 : 0); setTimeout(() => document.body.classList.add('known'), 7000); });
 document.addEventListener('visibilitychange', () => { const c = game.audio.c; if (c) document.hidden ? c.suspend() : c.resume(); });
 boot().catch(e => { console.error(e); $('err').textContent = 'Le chargement 3D a échoué : ' + e.message; });

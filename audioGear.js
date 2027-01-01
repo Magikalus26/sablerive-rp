@@ -95,7 +95,7 @@ const PISTES = [
 ];
 
 class Ampli {
-  constructor(game) { this.g = game; this.p = -1; this.on = false; this.v = 0.6; this.s = null; this.pas = 0; this.t = 0; this.nx = 0; this.an = null; this.amb = 1; }
+  constructor(game) { this.g = game; this.p = -1; this.on = false; this.v = 0.6; this.s = null; this.pas = 0; this.t = 0; this.nx = 0; this.an = null; this.amb = 1; this.nt = []; this.f = []; }
   get c() { return this.g.audio.c; }
   init() {
     const c = this.c; if (!c || this.e) return !!this.e; const G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (t, f, q = 0.7, b = 0) => { const k = c.createBiquadFilter(); k.type = t; k.frequency.value = f; k.Q.value = q; k.gain.value = b; return k; };
@@ -106,19 +106,22 @@ class Ampli {
   volume(v) { this.v = clamp(v, 0, 1); if (this.init()) this.vo.gain.setTargetAtTime(this.v ** 1.5 * 1.25, this.c.currentTime, 0.02); }
   jouer(i) { if (!this.init()) return; if (i !== undefined && i !== this.p) { this.p = i; this.pas = 0; this.t = 0; } if (this.p < 0) this.p = 0; this.on = true; this.nx = this.c.currentTime + 0.06; this.mus.gain.cancelScheduledValues(this.c.currentTime); this.mus.gain.setTargetAtTime(1, this.c.currentTime, 0.03); }
   pause() { this.on = false; if (this.e) this.mus.gain.setTargetAtTime(0, this.c.currentTime, 0.04); }
-  maj(dt) { if (!this.on || !this.e || this.c.state !== 'running') return; const P = PISTES[this.p], n = this.c.currentTime, d = 15 / P.bpm; this.t += dt; if (P.d && this.t > P.d) { this.p = (this.p + 1) % 3; this.pas = 0; this.t = 0; return; } if (this.nx < n - 0.5) this.nx = n + 0.05; let i = 0; while (this.nx < n + 0.22 && i++ < 6) { const s = this.pas++; P.j(this, s, this.nx + (s % 2 ? d * (P.k === 'chill' ? 0.16 : 0) : 0), s >> 4); this.nx += d; } }
-  voie(t, v, d, pan, a = 0.006) { const c = this.c, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan || 0; g.connect(p).connect(this.mus); } else g.connect(this.mus); return g; }
-  osc(f, t, d, ty, g, f2) { const o = this.c.createOscillator(); o.type = ty; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * 0.6); o.connect(g); o.start(t); o.stop(t + d + 0.03); }
-  nappe(f, t, d, v, pan, ty = 'triangle') { const c = this.c, F = c.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = 1100; const g = this.voie(t, v, d, pan, d * 0.3); F.connect(g); this.osc(f, t, d, ty, F); this.osc(f * 1.004, t, d, 'sine', F); }
+  tenir(fin, ...L) { this.nt.push([fin + 0.15, L]); }
+  purger(tout) { if (!this.c || !this.nt.length) return; const n = this.c.currentTime, R = []; for (const e of this.nt) { if (!tout && e[0] > n) { R.push(e); continue; } for (const q of e[1]) { if (tout && q.stop) try { q.stop(); } catch {} try { q.disconnect(); } catch {} } } this.nt = R; }
+  couper() { if (!this.on) this.purger(true); }
+  maj(dt) { if ((this.pu = (this.pu || 0) - dt) < 0) { this.pu = 0.5; this.purger(); } if (!this.on || !this.e || this.c.state !== 'running') return; const P = PISTES[this.p], n = this.c.currentTime, d = 15 / P.bpm; this.t += dt; if (P.d && this.t > P.d) { this.p = (this.p + 1) % 3; this.pas = 0; this.t = 0; return; } if (this.nx < n - 0.5) this.nx = n + 0.05; let i = 0; while (this.nx < n + 0.22 && i++ < 6) { const s = this.pas++; P.j(this, s, this.nx + (s % 2 ? d * (P.k === 'chill' ? 0.16 : 0) : 0), s >> 4); this.nx += d; } }
+  voie(t, v, d, pan, a = 0.006) { const c = this.c, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan || 0; g.connect(p).connect(this.mus); this.tenir(t + d, g, p); } else { g.connect(this.mus); this.tenir(t + d, g); } return g; }
+  osc(f, t, d, ty, g, f2) { const o = this.c.createOscillator(); o.type = ty; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * 0.6); o.connect(g); o.start(t); o.stop(t + d + 0.03); this.tenir(t + d, o); }
+  nappe(f, t, d, v, pan, ty = 'triangle') { const c = this.c, F = c.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = 1100; const g = this.voie(t, v, d, pan, d * 0.3); F.connect(g); this.tenir(t + d, F); this.osc(f, t, d, ty, F); this.osc(f * 1.004, t, d, 'sine', F); }
   pince(f, t, d, v, pan, ty = 'sine') { this.osc(f, t, d, ty, this.voie(t, v, d, pan)); }
   cloche(f, t, d, v, pan) { const g = this.voie(t, v, d, pan, 0.002); this.osc(f, t, d, 'square', g); this.osc(f * 1.48, t, d * 0.6, 'square', g); }
-  basse(f, t, d, v, ty = 'sine') { const c = this.c, F = c.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = ty === 'sine' ? 400 : 620; F.connect(this.voie(t, v, d, 0, 0.01)); this.osc(f, t, d, ty, F); }
+  basse(f, t, d, v, ty = 'sine') { const c = this.c, F = c.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = ty === 'sine' ? 400 : 620; F.connect(this.voie(t, v, d, 0, 0.01)); this.tenir(t + d, F); this.osc(f, t, d, ty, F); }
   grosse(t, v) { this.osc(128, t, 0.28, 'sine', this.voie(t, v, 0.28, 0, 0.003), 44); }
-  bruit(t, d, v, ty, f, pan = 0) { const c = this.c, s = c.createBufferSource(), F = c.createBiquadFilter(); s.buffer = this.br; F.type = ty; F.frequency.value = f; s.connect(F).connect(this.voie(t, v, d, pan, 0.002)); s.start(t, Math.random() * 1.4, d + 0.05); }
+  bruit(t, d, v, ty, f, pan = 0) { const c = this.c, s = c.createBufferSource(), F = c.createBiquadFilter(); s.buffer = this.br; F.type = ty; F.frequency.value = f; s.connect(F).connect(this.voie(t, v, d, pan, 0.002)); s.start(t, Math.random() * 1.4, d + 0.05); this.tenir(t + d, s, F); }
   claire(t, v, f) { this.bruit(t, 0.17, v, 'bandpass', f); this.osc(190, t, 0.08, 'triangle', this.voie(t, v * 0.6, 0.08, 0)); }
   cym(t, v, pan) { this.bruit(t, 0.05, v, 'highpass', 7600, pan); }
   souffle(t, d, v) { this.bruit(t, d, v, 'bandpass', 3200); }
-  bip(f, d = 0.06, v = 0.12, at = 0, ty = 'sine') { if (!this.init() || this.muet) return; const t = this.c.currentTime + at, g = this.c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(this.e); this.osc(f, t, d, ty, g); }
+  bip(f, d = 0.06, v = 0.12, at = 0, ty = 'sine') { if (!this.init() || this.muet) return; const t = this.c.currentTime + at, g = this.c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(this.e); this.tenir(t + d, g); this.osc(f, t, d, ty, g); }
 }
 
 export { AUDIO, Ampli, CRAN, ETUI, MARQUES_SON, PISTES, SONS, Son3D, TETE, cableTel, doux, objetFil, porte, sansFil, vitrineSon };

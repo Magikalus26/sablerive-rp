@@ -25,7 +25,7 @@ class Poches {
   lire(s) { const p = this.S.p; return s === 'main' ? p.main : s === 'tel' ? p.tel : s === 'tete' ? p.tete : s[0] === 's' ? p.s[+s[1]] : s[0] === 'x' ? p.sac[+s[1]] : null; }
   ecrire(s, v) { const p = this.S.p; if (s === 'main' || s === 'tel' || s === 'tete') p[s] = v; else if (s[0] === 's') p.s[+s[1]] = v; else p.sac[+s[1]] = v; }
   places(id) { const e = this.S.o[id]; return [...e?.k === 'tel' ? ['tel'] : [], 's0', 's1', 's2', ...this.S.sac ? ['x0', 'x1', 'x2', 'x3', 'x4', 'x5'] : []]; }
-  libre(id, pref) { const L = this.places(id); if (pref && L.includes(pref) && !this.lire(pref)) return pref; return L.find(s => !this.lire(s)) || null; }
+  libre(id, pref) { const m = this.S.p.main, L = this.places(id).filter(s => s !== 'tel' || !m || m === id || this.S.o[m]?.k !== 'tel'); if (pref && L.includes(pref) && !this.lire(pref)) return pref; return L.find(s => !this.lire(s)) || null; }
   libres() { return ['s0', 's1', 's2', ...this.S.sac ? ['x0', 'x1', 'x2', 'x3', 'x4', 'x5'] : []].filter(s => !this.lire(s)).length; }
   caser(id, pref) { const s = this.libre(id, pref); if (!s) return null; this.ecrire(s, id); return s; }
   porte() { return this.S.o[this.S.p.tete] || null; }
@@ -47,6 +47,7 @@ class Poches {
   rangerMain() {
     const p = this.S.p, g = this.game; if (this.virt) { this.cacherMain(); return this.peindre(); } const id = p.main; if (!id || this.oc) return; if (AUDIO[this.S.o[id].m]?.t === 'bt' && this.vue?.o) this.vue.ouvrir(0); this.cacherMain(); p.main = null; if (!this.caser(id, this.S.o[id].k === 'tel' ? 'tel' : this.org)) { p.main = id; this.montrerMain(); g.audio.beep(false); return g.toast('Poches pleines : posez l’objet ou achetez un sac à dos.'); } g.audio.grab(); this.change(); this.peindre();
   }
+  forcer() { const p = this.S.p, id = p.main, g = this.game; if (!id) return; this.J = []; this.oc = 0; this.cacherMain(); p.main = null; if (!this.caser(id, 'tel')) { const o = g.cargo.spawn('tkO', { u: [id] }); if (o) { this.auSol(o, 0.6); g.toast('Poches pleines : le téléphone est posé devant vous.'); } } this.change(); this.peindre(); }
   montrerMain() {
     const id = this.S.p.main, e = this.S.o[id], g = this.game; if (!e) return; if (e.k === 'tel') { g.hand.set(null); return g.ph.montrer(true); } const o = this.objet3D(e, 1); this.vue = o.v || null; this.placer(o.g, e); 
   }
