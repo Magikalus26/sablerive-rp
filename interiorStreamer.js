@@ -67,6 +67,21 @@ class Zone {
   }
 }
 
+class Paliers {
+  constructor(game, { batir, noms = {}, libres = [], ms = 5, change }) { Object.assign(this, { game, batir, noms, libres: new Set(libres), ms, change, N: new Map(), actif: null, nm: 0, nd: 0, pic: 0, lent: 0 }); }
+  pret(n) { return this.libres.has(n) || this.N.get(n)?.etat === 'pret'; }
+  viser(n) { if (n === this.actif) return; this.actif = n; if (n !== null && !this.libres.has(n) && !this.N.has(n)) this.N.set(n, { n, etat: 'construit', it: this.batir(n), o: null, t0: performance.now(), ms: 0 }); }
+  maj() {
+    const a = this.actif, e = a === null ? null : this.N.get(a), t = performance.now(); if (e && e.etat === 'construit') { do { const q = performance.now(); let r; try { r = e.it.next(); } catch (x) { console.error(x); this.game.garde2?.noter('palier ' + a, x); e.etat = 'erreur'; break; } const d = performance.now() - q; if (d > this.lent) this.lent = d; if (r.value) e.o ||= r.value; if (r.done) { e.etat = 'pret'; e.it = null; e.duree = performance.now() - e.t0; this.nm++; this.poser(e, 1); break; } } while (performance.now() - t < this.ms); e.ms += performance.now() - t; }
+    this.pic = Math.max(this.pic, [...this.N.values()].filter(q => q.etat === 'pret').length); if (a !== null && !this.pret(a)) { if (this.N.size > 2) for (const q of [...this.N.values()]) if (q !== e && (q.etat !== 'pret' || this.N.size > 2)) this.jeter(q); return; } for (const q of [...this.N.values()]) if (q !== e) { this.jeter(q); break; }
+  }
+  poser(e, on) { const g = this.game, Z = g.zones, i = Z.indexOf(e.o.zone); if (on) { e.o.ctx.dyn.add(e.o.G); e.o.G.updateMatrixWorld(true); if (i < 0) Z.push(e.o.zone); } else { e.o.G.removeFromParent(); if (i >= 0) Z.splice(i, 1); } this.change?.(e.n, on, e.o); g.shadowDirty = true; if (g.vision) g.vision.sale = 1; }
+  jeter(e) {
+    const g = this.game; this.N.delete(e.n); e.it = null; if (!e.o) return; if (e.etat === 'pret') this.poser(e, 0); if (g.foc && g.foc.zone === e.o.zone) g.focus(null); const V = new Set(); e.o.G.traverse(m => { if (!m.isMesh) return; if (m.userData.redraw) { ECRANS.delete(m); const t = m.material.map; t?.dispose(); if (t?.image?.getContext) t.image.width = t.image.height = 0; m.material.dispose(); m.geometry.dispose(); return; } if (m.isInstancedMesh) m.dispose(); if (m.userData.ownedByInterior || m.geometry.userData.ownedByInterior) V.add(m.geometry); }); for (const q of V) q.dispose(); e.o.G.clear(); e.o.zone.acts.length = e.o.zone.col.length = 0; e.o = null; this.nd++;
+  }
+  get montes() { return [...this.N.values()].filter(e => e.etat === 'pret').map(e => this.noms[e.n] || String(e.n)); }
+}
+
 const AU = { entree: 20, sortie: 40, grace: 2500, debit: 1.3e6 };
 class Streamer {
   constructor(game, { max = 2, k = 1 } = {}) { Object.assign(this, { game, max, k, Z: [], I: [], coffre: new Coffre(), t: 0, t2: 0, nr: 0, nm: 0, on: false, nb: 0, file: [], sale: 0, temps: 0, ecrits: [] }); const C = THREE.Mesh.prototype.copy; THREE.Mesh.prototype.copy = function (s, r) { const g = s.geometry; C.call(this, s, r); if (g?.dort) { g.vif = 1; g.zoneM.veut = Infinity; } return this; }; }
@@ -93,7 +108,7 @@ class Streamer {
 
   veut(z, p, t) {
     const g = this.game; if (z.veut && (z.veut === Infinity || t - z.veut < 4000)) return true; const a = z.etat === 'monte' || z.etat === 'charge';
-    if (z.genre === 'F' || z.genre === 'E') { const d = Math.hypot(z.c.zone.x - p.x, z.c.zone.z - p.z) - z.c.zone.r; return z.genre === 'F' ? d < (a ? 112 : 92) : d < (a ? 385 : 355); }
+    if (z.genre === 'F' || z.genre === 'E') { const d = Math.hypot(z.c.zone.x - p.x, z.c.zone.z - p.z) - z.c.zone.r; return z.genre === 'F' ? d < (a ? 112 : 92) : d < (a ? 385 : 355) + (z.c.hop ? 170 : 0); }
     if (z.genre === 'V') { for (const v of z.V) { const r = v.m, d = v === g.veh ? 0 : Math.hypot(v.x - p.x, v.z - p.z); if (v === g.veh || v.seat || d < (a ? 64 : 50) || g.cus?.on && d < 120) return true; if (d > 215 || !r.root.visible || v.enLot && !v.on) continue; if (v.lg !== true && r.body?.visible !== false && d < 200) return true; } return false; }
     if (z.genre === 'S') { for (const [s, m] of z.O) if (Math.hypot(s.center.x - p.x, s.center.z - p.z) - s.radius < m + (a ? 80 : 45)) return true; return false; } return true;
   }
@@ -103,7 +118,7 @@ class Streamer {
   }
   pousser(z, op, k = 1) { if (z.op === op) return; z.op = op; z.k = k; this.file.push(z); this.suivant(); }
   async suivant() {
-    if (this.nb >= 3 || !this.file.length) return; const c = z => z.genre === 'I' ? z.op === 'ranger' ? z.k ? 400 : -50 : z.k - 40 : z.op === 'ranger' ? 500 : z.k; this.file.sort((a, b) => c(a) - c(b)); const z = this.file.shift(), op = z.op, t = performance.now(); this.nb++; try { await z[op](); } catch (e) { console.error(e); } z.op = null; this.nb--; this.temps = Math.max(this.temps, performance.now() - t); this.suivant();
+    if (this.nb >= 3 || !this.file.length) return; const c = z => z.genre === 'I' ? z.op === 'ranger' ? z.k ? 400 : -50 : z.k - 40 : z.op === 'ranger' ? 500 : z.k; this.file.sort((a, b) => c(a) - c(b)); const z = this.file.shift(), op = z.op, t = performance.now(); if (!op) return this.suivant(); this.nb++; try { await z[op](); } catch (e) { console.error(e); } z.op = null; this.nb--; this.temps = Math.max(this.temps, performance.now() - t); this.suivant();
   }
 
   async coucher(p, q) { const t = performance.now(); this.choisir(q, t); const L = this.Z.filter(z => z.genre !== 'I' && !this.veut(z, p, t) && !this.veut(z, q, t)); for (const z of this.I) if (z.d > AU.entree && z.etat === 'monte') L.push(z); let i = 0; const W = []; for (const z of L) { if (z.op) continue; W.push(z.ranger()); i++; await new Promise(r => setTimeout(r, 0)); if (W.length > 4) await W.shift(); } await Promise.all(W); this.coffre.alleger(); }
@@ -116,9 +131,9 @@ class Streamer {
     for (const [q, R] of this.TU) { if (!q.im) continue; const m = q.nv ? 72 : 58; let n = N.has(q) ? 1 : 0; for (let i = 0; !n && i < R.S.length; i += 3) if (Math.hypot(R.S[i] - p.x, R.S[i + 1] - p.z) - R.S[i + 2] < m) n = 1; if (!n) for (const o of R.D) if (o.visible && Math.hypot(o.position.x - p.x, o.position.z - p.z) < m) { n = 1; break; } niveau(q, R.K, n); }
   }
   dort(v) { const z = v.m?.zone; if (!z || z.etat === 'monte') return false; z.veut = performance.now(); return true; }
-  get montes() { const R = this.game.res, L = this.I.filter(z => z.etat === 'monte').map(z => z.nom); if (R?.b) L.push(`${R.b.ctx.lot.name || R.b.id}, ${R.b.k === 'maison' ? 'maison' : R.k ? 'étage ' + R.k : 'hall'}`); return L; }
+  get montes() { const R = this.game.res, L = this.I.filter(z => z.etat === 'monte').map(z => z.nom); if (R?.b) L.push(`${R.b.ctx.lot.name || R.b.id}, ${R.b.k === 'maison' ? 'maison' : R.k ? 'étage ' + R.k : 'hall'}`); const P = this.game.hop?.paliers; if (P) for (const n of P.montes) L.push('Hôpital, ' + n); return L; }
   bilan() { const o = {}; for (const z of this.Z) { const e = o[z.genre] ||= { zones: 0, montees: 0, rangees: 0, compresse: 0, brut: 0 }; e.zones++; if (z.etat === 'monte') e.montees++; else { e.rangees++; e.compresse += z.pk?.z || 0; e.brut += z.pk?.n || 0; } } return o; }
 }
-const V3 = new THREE.Vector3(), V4 = new THREE.Vector3(), V5 = new THREE.Vector3(), NOMS = { bloc_A: 'bloc A', bloc_B_rdc: 'bloc B rez-de-chaussée', bloc_B_etage: 'bloc B étage', bloc_C: 'bloc C', bloc_D: 'bloc D, garage', tour: 'tour', remise: 'remise', vie_rdc: 'vie rez-de-chaussée', vie_etage: 'vie étage', A: 'hall A', B: 'hall B', C: 'hall C', D: 'hall D' };
+const V3 = new THREE.Vector3(), V4 = new THREE.Vector3(), V5 = new THREE.Vector3(), NOMS = { remise: 'remise', vie_rdc: 'vie rez-de-chaussée', vie_etage: 'vie étage', A: 'hall A', B: 'hall B', C: 'hall C', D: 'hall D' };
 
-export { AU, CANVAS, ECRANS, Streamer, Toile, attendu, scellerToiles };
+export { AU, CANVAS, ECRANS, Paliers, Streamer, Toile, attendu, scellerToiles };

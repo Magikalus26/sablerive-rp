@@ -36,7 +36,12 @@ https://magikalus26.github.io/sablerive-rp/
 | `incinerationPlant.js` | Usine d’incinération : fosse, grue à grappin, four, turbine, cheminées, salle de contrôle, vente d’énergie |
 | `powerPlant.js` | Centrale électrique : turbines, tours de refroidissement, poste haute tension, lignes, solaire, salle de commande, pannes et vente |
 | `waterTreatmentPlant.js` | Station d’épuration : bassins, filtration, pompes, laboratoire, salle de contrôle, boues et rejet à la rivière |
-| `hospital.js` | Hôpital : 4 blocs, urgences, 16 chambres, nurserie, blocs opératoires, cafétéria, garage A1 à A8, héliport, interventions |
+| `hospital.js` | Hôpital : flotte, interventions, ascenseurs, brancards, étages montés à la demande |
+| `hospitalPlan.js` | Plan de l’hôpital sans 3D : `HOSPITAL_LEVELS` (S1, RDC, É1 à É7, toit), ailes A à F, pièces, rampe, hauteurs de sol |
+| `hospitalShell.js` | Enveloppe de l’hôpital : façades percées, toiture, héliport, trémie, porte sectionnelle, escaliers, cabines, atlas signalétique |
+| `hospitalLevels.js` | Construction d’un niveau par petites tranches : cloisons, portes, sols, plafonds, garage S1 |
+| `hospitalRooms.js` | 64 modèles de meubles et aménagement des pièces |
+| `hospitalAudit.js` | `auditHospital(game)` : contrôle du plan, des murs, du garage, des meubles et des matériaux |
 | `medicalFleet.js` | Ambulances (3 tailles), voitures SAMU, fourgon pharmacie, voiturettes de campus, hélicoptère pilotable |
 | `fireStation.js` | Caserne de pompiers : remise P1 à P8, tour de manœuvre, centre d’alerte, vie sur 2 niveaux, mât, interventions incendie |
 | `fireFleet.js` | Camions de pompiers (4 tailles, échelle pivotante, canon à eau) et voitures de pompiers (3 tailles) |
