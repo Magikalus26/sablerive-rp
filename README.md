@@ -29,6 +29,7 @@ https://magikalus26.github.io/sablerive-rp/
 | `constructionShop.js` | Magasin Matériaux & Construction, bornes d’achat, guichet d’urbanisme de la mairie |
 | `extensionRoads.js` | Extension est : prolongement de la N10, Rivière de la Sablerive, ponts, ronds-points, routes et parcelles nivelées |
 | `roadMarkings.js` | Marquages routiers à l'américaine : classement des routes en huit zones, lignes, passages piétons, stops, flèches, parkings, quais et bordures peintes, fusionnés en 13 secteurs avec un seul matériau ; `auditMarkings` affiche son contrôle avec `?debug=1` |
+| `streetProps.js` | Mobilier urbain, signalisation américaine et publicités : 48 familles instanciées, deux planches d'images partagées, placement automatique avec dégagements, affichage selon la distance, feux et piétons synchronisés ; `auditStreetProps` affiche son contrôle avec `?debug=1` |
 | `garbageDepot.js` | Entrepôt des camions poubelle, 8 camions CP1 à CP8, métier d’éboueur, zone de vidage |
 | `cityLandfill.js` | Décharge municipale : pont-bascule, guérite, quais et 8 bennes, fosse, tas, mini-chargeur, tri et tonnages |
 | `recyclingPlant.js` | Usine de recyclage : quais, tapis de tri, presse à balles, bureau de supervision, vente et livraison des balles |

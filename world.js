@@ -717,7 +717,7 @@ class Reseau {
       for (const b of n.b) {
         const q = b.r, e = b.e, s = b.s + e * b.c, av = -e, [dx, dz] = [-b.dx, -b.dz]; zone(q, b.s, s); let f = b.c; if (q.t && b.c < 26 && q.cl !== 'n10') { f += 3.3; zone(q, s, s + e * 3.3); } const place = (d, o) => { const p = q.at(b.s + e * d, (q.h + o) * av); return [p, [p.dx * av, p.dz * av]]; };
         if (n.feux) { const [p, d] = place(f + 1.3, q.t ? 0.45 : 0.9); feux.push({ p: [p.x, p.z], d, g: Math.abs(dx * ref.dx + dz * ref.dz) > 0.72 ? 0 : 1, n: (this.plan.pre || '') + n.i, large: q.h > 4.8, y: q.t ? curb : 0 }); }
-        else if (n.rp || RANG[q.cl] > rang || egal && arms(q) === 1 && n.b.length === 3) { const [p, d] = place(f + 1.4, q.t ? 0.45 : 0.8); const stop = RANG[q.cl] < 4 && !egal && !n.rp; if (q.cl !== 'acc' || rang < 3) panneau(kit(p.x, p.z), p.x, q.t ? curb : 0, p.z, ...d, [stop ? 'stop' : 'cedez']); }
+        else if (n.rp || RANG[q.cl] > rang || egal && arms(q) === 1 && n.b.length === 3) { const [p, d] = place(f + 1.4, q.t ? 0.45 : 0.8); const stop = !n.rp; if (q.cl !== 'acc' || rang < 3) panneau(kit(p.x, p.z), p.x, q.t ? curb : 0, p.z, ...d, [stop ? 'stop' : 'cedez']); }
       }
     }
     for (const [id, p] of this.plan.zebres) { const q = this.id[id], s = q.proj(...m(p)).t; zone(q, s - 2, s + 2); }
