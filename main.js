@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SaveSystem } from './saveSystem.js';
-import { Economy, Sound, worldConfig, PRODUCTS, flag, terminal, panel, Shopping, Coffee, InteractionRegistry, sunDir, initMaterials, setEnv, changerEnv, LAMPES, Activities, Hand, buildEnvironment, lotTransform, fuelSystem, signaux, relief, Gps, aim } from './world.js';
+import { Economy, Sound, worldConfig, PRODUCTS, flag, terminal, panel, Shopping, Coffee, InteractionRegistry, sunDir, initMaterials, setEnv, changerEnv, LAMPES, Activities, Hand, buildEnvironment, lotTransform, fuelSystem, signaux, relief, Gps, aim, lit } from './world.js';
 import { Immo, buildLot, Salon, Bar } from './buildings.js';
 import { Hyper } from './hypermarket.js';
 import { PlayerFPS, Joueur, Encrage, Seance, Controls } from './player.js';
@@ -36,6 +36,7 @@ import { Figes, Fusion, matricesUtiles } from './staticBatching.js';
 import { Compteur, Qualite, SUR, preparerShaders } from './qualityManager.js';
 import { Streamer, scellerToiles } from './interiorStreamer.js';
 import { alleger } from './pbrMaterials.js';
+import { Marquages } from './roadMarkings.js';
 
 const LOIN = 70, ENSEIGNE = 260, PROPRE = /^(entA|entG|entS|rayon|rayonGlow|vet|vetGlow|vetCuir|vetMetal|autGlow|encreA|encreG|immo|immoGlow|barA|barG|mbS[01]|mcA|mcU)$/, V$1 = new THREE.Vector3();
 const chaque = (o, f) => o.traverse(m => { if (m.isMesh || m.isPoints || m.isLine) f(m); });
@@ -124,7 +125,7 @@ async function boot() {
   for (const c of game.ctxs) if (!c.lot.size) { c.relief = relief(c, game.reg); await wait(); }
   { const c = game.ctxs.find(x => x.custom); game.cus = c ? new Atelier(game, c) : { on: false }; } game.gps = new Gps(game); game.gps.brancher($('gps')); game.eco.on(() => game.gps.ct = 0);
   try { game.joueur = new Joueur(game); game.tat = new Encrage(game); game.seance = new Seance(game, game.tat); } catch (e) { console.error(e); } game.poches.retrouver();
-  bar(0.985); await wait(); await scellerToiles(net); game.mem.trier(); sauve.demarrer(); matricesUtiles(scene); try { game.fusion = new Fusion(game); game.figes = new Figes(game); } catch (e) { console.error(e); } await pret; try { cam.position.copy(game.poster.p); flux.recenser(); const t0 = performance.now(); await flux.coucher(cam.position, game.player.pos); flux.tc = performance.now() - t0; flux.on = true; } catch (e) { console.error(e); } step(0); bar(1); game.compteur = new Compteur(game); document.body.classList.add('ready'); $('go').disabled = false; game.qual.lancer();
+  bar(0.985); await wait(); try { game.marquages = new Marquages(game, lit); } catch (e) { console.error(e); } await scellerToiles(net); game.mem.trier(); sauve.demarrer(); matricesUtiles(scene); try { game.fusion = new Fusion(game); game.figes = new Figes(game); } catch (e) { console.error(e); } await pret; try { cam.position.copy(game.poster.p); flux.recenser(); const t0 = performance.now(); await flux.coucher(cam.position, game.player.pos); flux.tc = performance.now() - t0; flux.on = true; } catch (e) { console.error(e); } step(0); bar(1); game.compteur = new Compteur(game); document.body.classList.add('ready'); $('go').disabled = false; game.qual.lancer();
 }
 
 let ko = 0; const tourner = (dt, e) => { game.rdt = Math.min(0.2, e); try { step(dt); } catch (x) { game.garde2.noter('jeu', x); if (ko++ < 400) try { cam.updateMatrixWorld(); R.render(scene, cam); } catch {} } };
