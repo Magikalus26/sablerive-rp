@@ -62,7 +62,6 @@ function stationInterior(ctx, o, lampIn, till) {
   const near = function () { return !!g.cargo?.held && this.hg < 0.1; }; p.act({ boxes: [{ x0: -2.78, x1: -2.42, y0: top + 0.08, y1: top + 0.3, z0: -10.14, z1: -9.9 }], range: 2.4, label: () => g.coffee.trayLabel(), use: () => g.coffee.tray(), sure: near });
   for (const [t, x0, x1, h, z0, z1] of [['gobelet', -3.67, -3.33, 0.25, -10.34, -10.2], ['couvercle', -3.64, -3.41, 0.12, -10.05, -9.91], ['sucre', -3.36, -3.14, 0.12, -10.07, -9.91], ['touillette', -3.1, -2.96, 0.2, -10.06, -9.92]]) p.act({ boxes: [{ x0, x1, y0: top, y1: top + h, z0, z1 }], range: 2.4, label: () => g.coffee.stackLabel(t), use: () => g.coffee.stackUse(t), sure: near });
 
-
   }, { keep: 1 });
   k.inside(() => {
     affiche$1(ctx, 'Panneau coin café', -2.35, 2.25, -10.48, 0, 1.9, 0.5, slot$4('cafesign', 480, 126, (c, W, H) => { c.fillStyle = '#2b211b'; c.fillRect(0, 0, W, H); text(c, 'COIN CAFÉ', W / 2, 44, 56, '#f3dcae', 800); text(c, 'Café 1,20 €   Allongé 1,40 €   Cappuccino 1,80 €', W / 2, 96, 25, '#e8a06a', 600, W - 24); }), { c: '#5a3f2a' });
@@ -763,10 +762,6 @@ class Immo {
   }
   aiguilles() { const h = this.hor; if (!h) return; const m = this.S.t % 720; h[0].rotation.z = -m / 720 * Math.PI * 2; h[1].rotation.z = -(m % 60) / 60 * Math.PI * 2; }
 
-  carte(g, X, Y, s, u) {
-    this.game.res?.carte(g, X, Y, s, u);
-    for (const b of this.biens) { if (b.genre !== 'terrain') continue; const p = this.acces(b.id), P = this.coins(b); g.beginPath(); P.forEach(([x, z], i) => i ? g.lineTo(X(x), Y(z)) : g.moveTo(X(x), Y(z))); g.closePath(); g.fillStyle = p ? 'rgba(63,190,120,.72)' : 'rgba(226,150,60,.2)'; g.fill(); g.lineWidth = Math.max(1, u * 0.14); g.strokeStyle = p ? '#8ff0b8' : '#e8a552'; g.setLineDash(p ? [] : [u * 0.35, u * 0.25]); g.stroke(); g.setLineDash([]); if (Math.min(b.w, b.d) * s > u * 1.5) { g.textAlign = 'center'; g.textBaseline = 'middle'; text(g, String(b.num), X(b.x), Y(b.z) + 1, Math.min(u * 1.15, b.d * s * 0.6), p ? '#062a17' : '#ffd9a0', 800); } }
-  }
   maisons(g, x, y, u, id) { const e = this.statut(id); if (e === 'libre') return; g.fillStyle = '#07131b'; g.beginPath(); g.arc(x + u * 0.85, y - u * 0.85, u * 0.56, 0, 7); g.fill(); g.fillStyle = e === 'p' ? '#3fbe78' : '#f0a63a'; g.beginPath(); g.arc(x + u * 0.85, y - u * 0.85, u * 0.4, 0, 7); g.fill(); }
 
   telephone(c, W, H) {
@@ -778,7 +773,7 @@ class Immo {
   }
   croquis(c, b, x, y, w, h) {
     c.save(); c.beginPath(); c.roundRect(x, y, w, h, 14); c.clip(); if (b.genre === 'logement') { this.dessin(c, b, x, y, w, h); c.restore(); return; } if (b.genre === 'maison') { ciel(c, x, y, w, h); maison(c, b.id, x + w / 2, y + h * 0.84, Math.min(w / 300, h / 178)); c.restore(); return; }
-    const F = this.game.gps?.F; c.fillStyle = '#18222a'; c.fillRect(x, y, w, h); if (F) { const s = Math.min(w, h) / Math.max(b.w, b.d) / 1.9, X = v => x + w / 2 + (v - b.x) * s, Y = v => y + h / 2 + (v - b.z) * s; c.drawImage(F.c, X(F.x0), Y(F.z0), F.w * s, F.h * s); const p = this.acces(b.id); c.beginPath(); this.coins(b).forEach(([a, e], i) => i ? c.lineTo(X(a), Y(e)) : c.moveTo(X(a), Y(e))); c.closePath(); c.fillStyle = p ? 'rgba(63,190,120,.75)' : '#c9a066'; c.fill(); c.lineWidth = 4; c.strokeStyle = p ? '#8ff0b8' : '#ffd9a0'; c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; text(c, String(b.num), x + w / 2, y + h / 2 + 3, Math.min(w, h) * 0.3, '#1d2125', 800); } c.restore();
+    c.fillStyle = '#e6d6b2'; c.fillRect(x, y, w, h); if (this.game.carte) { this.game.carte.vignette(c, b, x, y, w, h); const s = Math.min(w, h) / Math.max(b.w, b.d) / 1.9, X = v => x + w / 2 + (v - b.x) * s, Y = v => y + h / 2 + (v - b.z) * s; const p = this.acces(b.id); c.beginPath(); this.coins(b).forEach(([a, e], i) => i ? c.lineTo(X(a), Y(e)) : c.moveTo(X(a), Y(e))); c.closePath(); c.fillStyle = p ? 'rgba(63,190,120,.75)' : '#c9a066'; c.fill(); c.lineWidth = 4; c.strokeStyle = p ? '#8ff0b8' : '#ffd9a0'; c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; text(c, String(b.num), x + w / 2, y + h / 2 + 3, Math.min(w, h) * 0.3, '#1d2125', 800); } c.restore();
   }
   cote(b) { return VOIES[b.rot]; }
 }

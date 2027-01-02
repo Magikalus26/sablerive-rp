@@ -317,7 +317,6 @@ class Residences {
   origine(l) { const o = l.p.o; return [o.x, Y + l.k * H, o.z]; }
   restaurer() { const S = this.game.eco.s, l = S.res?.l || {}, L = []; for (const id in l) { const e = this.id[id]; if (!e) continue; for (const q of l[id].meubles || []) { const o = this.origine(e), [X, Z] = this.monde(e.b, q[2] + o[0], q[4] + o[2]); L.push([q[0], q[1], X, q[3] + o[1], Z, q[5] + e.b.Z.rot]); } } if (L.length) { const M = S.mb ||= { n: 0, l: [], p: [] }; M.l = [...Array.isArray(M.l) ? M.l : [], ...L]; } }
 
-  carte(g, X, Z, s, u) { const I = this.game.immo; for (const b of this.B) { const t = b.ctx.zone, [w, d] = b.l.size, m = b.L.map(l => I.statut(l.id)), p = m.includes('p'), l = m.includes('l'); g.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c], i) => { const x = a * w / 2, z = c * d / 2, q = [X(t.x + x * t.cos + z * t.sin), Z(t.z - x * t.sin + z * t.cos)]; i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fillStyle = p ? 'rgba(63,190,120,.45)' : l ? 'rgba(240,166,58,.45)' : 'rgba(64,170,190,.26)'; g.fill(); g.lineWidth = Math.max(1, u * 0.13); g.strokeStyle = p ? '#8ff0b8' : l ? '#ffd08a' : '#69c7d6'; g.stroke(); } }
 }
 const PORTEE = { flat: 35, rsA: 45, rsP: 40, steel: 40, glow: 60, gloss: 90, wood: 60, sand: 90, pave: 110, concrete: 120, herbe: 170, c_graviers: 85, c_lames: 100, laque: 190, clay: 420 };
 const G0 = G, P0 = b => b.k === 'grand' || b.P[0].C?.locaux;
